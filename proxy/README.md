@@ -9,7 +9,40 @@ FoodIn 的百度云文字识别需要一个中转服务。原因有两条，都�
 
 所以密钥只存在于这台代理服务的环境变量里，前端只填一个代理地址。
 
-## 部署（3 步）
+## 放到哪运行
+
+> ❗**GitHub Pages 跑不了这个代理**。Pages 只托管静态文件，没有服务端执行环境 ——
+> 把 `server.js` 放进去也只会被当成文本文件下载，不会被运行。
+> FoodIn 页面本身在 Pages，**代理必须部署在别处**。
+
+三种实现，**协议完全一致**（`/health`、`/baidu-receipt`、`/baidu-ocr`），前端只认「代理地址」，换哪个都不用改前端：
+
+| 方式 | 适合 | 文件 | 备注 |
+|---|---|---|---|
+| **Deno Deploy**（最省事） | 手机也要用、不想装东西 | `proxy/deno.js` | GitHub 账号登录，网页贴代码即发布，自带 https |
+| Cloudflare Worker | 已有 CF 账号 | `proxy/worker.js` | `npx wrangler deploy`，免费 10 万请求/天 |
+| 自建 Node | 有自己的服务器 / 只在本机用 | `proxy/server.js` | 无第三方依赖 |
+
+**手机访问必须是 https**：FoodIn 线上是 https 页面，如果代理只有 `http://`，浏览器会按混合内容拦掉。
+本地 `http://localhost:8080` 在电脑上可用（localhost 属可信来源），但手机连不到你的电脑。
+
+### Deno Deploy 部署（约 2 分钟）
+
+1. 打开 <https://dash.deno.com> → 用 **GitHub 账号**登录 → **New Playground**
+2. 把 `proxy/deno.js` 全文粘进去 → **Save**
+3. 左侧 **Settings → Environment Variables**，添加 `BAIDU_AK`、`BAIDU_SK`（可选 `ALLOW_ORIGIN`）
+4. 拿到形如 `https://xxxx.deno.dev` 的地址 → 填进 FoodIn 的「百度云代理地址」
+
+### Cloudflare Worker 部署
+
+```bash
+npx wrangler login
+npx wrangler secret put BAIDU_AK
+npx wrangler secret put BAIDU_SK
+npx wrangler deploy
+```
+
+## 部署（自建 Node，3 步）
 
 ### 1. 拿到百度的 AK / SK
 

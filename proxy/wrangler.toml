@@ -1,0 +1,10 @@
+# Cloudflare Worker 部署配置（可选通道；Deno Deploy 见 proxy/deno.js）
+# 部署：npx wrangler deploy
+# 密钥：npx wrangler secret put BAIDU_AK / npx wrangler secret put BAIDU_SK
+name = "foodin-baidu-ocr"
+main = "proxy/worker.js"
+compatibility_date = "2026-11-30"
+
+# 建议在 wrangler secret 或此处收敛来源（默认 *）
+# [vars]
+# ALLOW_ORIGIN = "https://dailyray-c.github.io"
