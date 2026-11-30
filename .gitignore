@@ -39,6 +39,13 @@ _*.css
 _extracted.js
 *.bak
 
+# 百度 AK/SK 本地密钥文件：只在「本机跑代理」与「上传到发布沙箱」时存在，
+# 永不进 Git。部署到 WorkBuddy 等无法注入环境变量的平台时靠它兜底。
+proxy/secrets.json
+
+# WorkBuddy 发布应用留下的标记文件（含 appId / sandbox id，属本机信息）
+*.genie
+
 # 调试用目录：_cmpXXXX/（跨版本对照宿主）、_shots/（截图输出）、_backup_*/ 等。
 # 上面的 `_*.js` 一类只覆盖「文件」模式，目录不会被匹配到 —— 结果是 git status
 # 长期挂着 7 个未跟踪目录（噪音），也多留了一个被误 add 的口子。

@@ -19,9 +19,24 @@ FoodIn 的百度云文字识别需要一个中转服务。原因有两条，都�
 
 | 方式 | 适合 | 文件 | 备注 |
 |---|---|---|---|
-| **Deno Deploy**（最省事） | 手机也要用、不想装东西 | `proxy/deno.js` | GitHub 账号登录，网页贴代码即发布，自带 https |
+| **WorkBuddy 发布**（已实测可用） | 不想注册其他平台 | `proxy/server.js` | 只注入 `PORT`、不能注入环境变量 → 密钥放 `proxy/secrets.json`（已被 `.gitignore` 屏蔽，永不进 Git） |
+| Deno Deploy | ⚠️ 不建议：官方公告 2026-10 起「再运营 6 个月后关闭」 | `proxy/deno.js` | GitHub 账号登录，网页贴代码即发布 |
 | Cloudflare Worker | 已有 CF 账号 | `proxy/worker.js` | `npx wrangler deploy`，免费 10 万请求/天 |
 | 自建 Node | 有自己的服务器 / 只在本机用 | `proxy/server.js` | 无第三方依赖 |
+
+### WorkBuddy 发布要点
+
+发布沙箱**只注入 `PORT`，没有自定义环境变量**，所以密钥走同目录文件：
+
+```json
+// proxy/secrets.json  （.gitignore 已屏蔽，不会进仓库）
+{ "BAIDU_AK": "你的APIKey", "BAIDU_SK": "你的SecretKey", "ALLOW_ORIGIN": "*" }
+```
+
+优先级是「环境变量 > secrets.json」，因此本机跑仍然可以用环境变量，不受影响。
+
+发布后得到的链接可能带访问码，形如 `https://xxx.app.workbuddy.host/?sharecode=ABC`。
+FoodIn 从 v2.38.1 起支持这种地址（会正确拼成 `/baidu-receipt?sharecode=ABC`）；**旧版本会拼坏**。
 
 **手机访问必须是 https**：FoodIn 线上是 https 页面，如果代理只有 `http://`，浏览器会按混合内容拦掉。
 本地 `http://localhost:8080` 在电脑上可用（localhost 属可信来源），但手机连不到你的电脑。

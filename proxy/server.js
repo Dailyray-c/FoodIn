@@ -22,22 +22,39 @@
 //   /baidu-ocr 保留给已开通通用接口的旧部署，前端会做 404 兜底回退。
 //
 // 环境变量：
-//   BAIDU_AK         百度智能云 API Key      （必填）
-//   BAIDU_SK         百度智能云 Secret Key   （必填）
+//   BAIDU_AK         百度智能云 API Key      （必填；也可写在同目录 secrets.json）
+//   BAIDU_SK         百度智能云 Secret Key   （必填；也可写在同目录 secrets.json）
 //   PORT             监听端口（宿主注入，默认 8080）
 //   ALLOW_ORIGIN     允许的前端来源，默认 *  （生产建议收敛到 Pages 域名）
 //
 // 启动：node proxy/server.js
+// 发布：见 proxy/README.md「放到哪运行」（GitHub Pages 跑不了本服务）
 // ============================================================
 
 'use strict';
 
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 
-const AK = process.env.BAIDU_AK || '';
-const SK = process.env.BAIDU_SK || '';
+// ------------------------------------------------------------
+// 密钥来源：优先环境变量；没有则读同目录 secrets.json
+// 为什么需要文件兜底：WorkBuddy 的发布沙箱只注入 PORT，不能注入自定义环境变量，
+// 而 AK/SK 又绝不能进仓库 —— 所以 secrets.json 由 .gitignore 单独屏蔽，
+// 只在「本机跑」或「上传到沙箱」时存在，永远不进 Git、不进前端。
+// 文件格式：{ "BAIDU_AK": "...", "BAIDU_SK": "...", "ALLOW_ORIGIN": "..." }
+// ------------------------------------------------------------
+let localSecrets = {};
+try {
+  const raw = fs.readFileSync(path.join(__dirname, 'secrets.json'), 'utf8');
+  const parsed = JSON.parse(raw);
+  if (parsed && typeof parsed === 'object') localSecrets = parsed;
+} catch (e) { /* 没有这个文件就用环境变量，属正常情况 */ }
+
+const AK = process.env.BAIDU_AK || localSecrets.BAIDU_AK || '';
+const SK = process.env.BAIDU_SK || localSecrets.BAIDU_SK || '';
 const PORT = Number(process.env.PORT || 8080);
-const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || '*';
+const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || localSecrets.ALLOW_ORIGIN || '*';
 
 // 百度接口上限 10M（base64 后体积约为原图的 4/3），这里留足余量按 10MB body 收
 const MAX_BODY = 10 * 1024 * 1024;
@@ -229,7 +246,7 @@ function handleImagePost(req, res, handler) {
       if (!AK || !SK) {
         send(res, 503, {
           error: '代理未配置百度凭证',
-          detail: '请在本服务的环境变量中设置 BAIDU_AK 与 BAIDU_SK 后重启。',
+          detail: '请在环境变量（或同目录 secrets.json）中设置 BAIDU_AK 与 BAIDU_SK 后重启。',
         });
         return;
       }

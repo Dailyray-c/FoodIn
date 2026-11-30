@@ -4382,7 +4382,7 @@ const app = createApp({
     const products = ref([]);
     const records = ref([]);
     const barcodeCache = ref({});  // { barcode: { name, shelfLife, category, updatedAt } } — 离线条码库+保质期记忆
-    const CURRENT_VERSION = '2.38.0';   // v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
+    const CURRENT_VERSION = '2.38.1';   // v2.38.1：代理地址支持带 query 的链接（如 WorkBuddy 发布链接 ?sharecode=xxx），改为 URL 对象拼接路径、保留 search；v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
     const settings = reactive({ version: CURRENT_VERSION, expiringDays: 7, cloudApiKey: '', cloudBinId: '', cloudSyncEnabled: false, cloudLastSync: '', localModified: '', barcodeApiKey: '', barcodeLookupEnabled: false, ocrEngine: 'paddle', ocrEnabled: true, baiduApiKey: '', baiduSecretKey: '', ocrProxyUrl: '', categories: ['粮油米面', '调味品', '零食饮料', '生鲜果蔬', '冷冻食品', '乳品蛋类', '其他'], autoSaveInterval: 0, ocrGroupMode: true, ocrImageEnhance: true, nameCleanEnabled: true, nameCleanCase: 'smart', nameCleanMarketing: true, nameCleanCustom: '', nameCleanWhitelist: '', places: [], builtinCategories: ['剩菜剩饭'], leftoverDefaultDays: 3, simpleMode: false, fontScale: 'normal', tourDone: false });   // v2.28.4：+tourDone 首次实景导览是否已完成（仅本机，同 simpleMode 不进云同步 schema——否则云端旧快照会把「已完成」覆盖回来）；v2.25.0：+simpleMode 简洁模式（大字号 + 精简功能，默认关）+fontScale 字号档位（normal 标准 / large 大 / xlarge 超大，独立于简洁模式，切换即时生效、跨设备同步，默认 large 即大字号）；v2.21.16：+ocrGroupMode 批量 OCR 智能分组开关（持久化，默认 true，首次加载迁移）+ocrImageEnhance 识别前图像增强开关（灰度+OTSU 二值化，Tesseract 路径生效，默认 true）；v2.22.0：+nameClean* 名称清洗规则库（默认开：去营销词 / 大小写 smart / 全半角）；v2.22.2：+ocrEnabled 文字识别总开关（默认 true；关闭后所有 OCR 入口按钮变灰并提示）
 
     // v2.26.0：location/category 统一「数组 ↔ 字符串」转换（商品模型落库为逗号字符串，表单态为数组）
@@ -5430,6 +5430,14 @@ const app = createApp({
 
     const changelog = [
       // 近期版本：保留完整条目
+      {
+        version: "2.38.1",
+        date: "2026-11-30",
+        items: [
+          "修复「百度云代理地址」带访问码时识别必然失败：有些托管服务给的链接形如 `https://xxx/?sharecode=abc`，旧版把地址直接拼成 `地址 + /baidu-receipt`，结果请求发到了一个不存在的路径（404），表现为「一识别就回退本地」。现在按 URL 规范拼接路径并保留原有的查询参数，这类链接可以直接粘进设置里使用",
+          "设置页点「保存设置」时的代理探活走同一套拼接逻辑，因此填错地址会在保存那一刻就提示，而不是等到识别时才发现"
+        ]
+      },
       {
         version: "2.38.0",
         date: "2026-11-30",
@@ -8588,6 +8596,21 @@ const app = createApp({
       }).filter(g => g.name);
     }
 
+    // v2.38.1：拼接代理端点。代理地址可能带 query —— 例如 WorkBuddy 发布链接形如
+    //   https://xxx.app.workbuddy.host/?sharecode=ABC
+    // 朴素拼接 `url + '/baidu-receipt'` 会得到 `...?sharecode=ABC/baidu-receipt`（路径退化成 /，直接 404），
+    // 所以必须用 URL 对象改 pathname 并保留 search。
+    function buildProxyUrl(base, endpoint) {
+      const s = String(base || '').trim().replace(/\/+$/, '');
+      try {
+        const u = new URL(s);
+        u.pathname = u.pathname.replace(/\/+$/, '') + endpoint;
+        return u.toString();
+      } catch (e) {
+        return s + endpoint;   // 不是完整 URL（如手写 127.0.0.1:8099）→ 原样拼接
+      }
+    }
+
     async function postBaiduProxy(endpoint, image) {
       const resp = await fetch(endpoint, {
         method: 'POST',
@@ -8616,8 +8639,8 @@ const app = createApp({
         const b64 = canvasToBaiduBase64(canvas);
         let res;
         try {
-          res = await postBaiduProxy(base + '/baidu-receipt', b64);
-          if (res.status === 404) res = await postBaiduProxy(base + '/baidu-ocr', b64);   // 旧版代理
+          res = await postBaiduProxy(buildProxyUrl(base, '/baidu-receipt'), b64);
+          if (res.status === 404) res = await postBaiduProxy(buildProxyUrl(base, '/baidu-ocr'), b64);   // 旧版代理
         } finally {
           clearInterval(tick);
         }
@@ -9746,7 +9769,7 @@ const app = createApp({
         const timer = setTimeout(() => ctl.abort(), 8000);
         let resp;
         try {
-          resp = await fetch(url + '/health', { signal: ctl.signal });
+          resp = await fetch(buildProxyUrl(url, '/health'), { signal: ctl.signal });
         } finally {
           clearTimeout(timer);
         }
