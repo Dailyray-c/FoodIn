@@ -76,8 +76,24 @@ ALLOW_ORIGIN=https://dailyray-c.github.io node proxy/server.js
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/health` | 返回 `{ ok, configured }`。`configured=false` 表示服务起来了但没配 AK/SK。前端「保存设置」就是探这个，不消耗百度额度 |
-| `POST` | `/baidu-ocr` | 请求体 `{ "image": "<base64>" }` → 返回 `{ words: [...], count }` |
+| `GET` | `/health` | 返回 `{ ok, configured, receipt }`。`configured=false` 表示服务起来了但没配 AK/SK。前端「保存设置」就是探这个，不消耗百度额度 |
+| `POST` | `/baidu-receipt` | **主通道**。请求体 `{ "image": "<base64>" }` → `shopping_receipt`，返回 `{ receipt: { shopName, date, totalAmount, items: [...] }, words }` |
+| `POST` | `/baidu-ocr` | 兼容通道。同样的请求体 → `accurate_basic`，返回 `{ words, count }`。**仅在应用已开通通用文字识别时可用** |
+
+### ❗ 百度按【接口】单独授权
+
+开了「文字识别」应用 **不等于** 所有 OCR 接口都能调。实测一组 AK/SK 的 scope 只含
+`brain_ocr_brain_shopping_receipt`：`shopping_receipt` 正常，而 `general_basic` /
+`accurate_basic` / `general` / `receipt` / `invoice` 全部返回 `error_code 6`。
+
+FoodIn 的「百度云」引擎因此定位为 **小票专用**：识别时先打 `/baidu-receipt`；
+若代理是旧版（404）才回退 `/baidu-ocr`。非小票图片会拿不到明细，前端会自动回退本地识别。
+
+想知道自己的应用开了哪些接口，看 token 返回里的 `scope`：
+
+```bash
+curl -s -X POST "https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id=$BAIDU_AK&client_secret=$BAIDU_SK" | grep -o 'brain_ocr[a-z_]*'
+```
 
 ## 排查
 
@@ -85,8 +101,9 @@ ALLOW_ORIGIN=https://dailyray-c.github.io node proxy/server.js
 |---|---|
 | 提示「代理未配置百度凭证」 | `BAIDU_AK` / `BAIDU_SK` 没设或设错了，检查后重启 |
 | 提示「百度 token 获取失败：unknown client id」 | AK 不对，或应用类型没选「文字识别」 |
-| 提示「百度 OCR 失败 [17]」 | 当天额度用完了 |
-| 提示「百度 OCR 失败 [6]」 | 图片有问题（太小 / 格式不支持） |
+| 提示「百度小票识别失败 [17]」 | 当天额度用完了 |
+| 提示「百度小票识别失败 [6]」 | 该应用**没开通小票识别接口**（`shopping_receipt`），去控制台开通 |
+| 识别出店名/金额但明细为空 | 图片不是购物小票（如手写便签、商品正面照），这类请用本地引擎 |
 | 前端提示「连接代理失败」 | 地址填错、服务没起、或端口被防火墙挡了 |
 
 ## 安全说明

@@ -1207,6 +1207,24 @@
           </div>
           <!-- v2.21.10：结果区包进 processing 的 v-else——此前批量页结果区无门控，pass1 一结束 lines 立即上屏而进度条才 92%（未到 100），与单条扫码页一致改为「进度走满 → 结果一起显示」 -->
           <template v-else>
+            <!-- v2.38.0：小票元信息（百度小票识别独有）——店名/日期/合计，先让用户确认拍到的是哪张票 -->
+            <div v-if="ocr.meta" class="mt-3 rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-sm font-medium text-gray-800 break-words leading-snug">{{ ocr.meta.shopName || '未识别店名' }}</div>
+                  <div class="fi-hint mt-1">{{ ocr.meta.date || '—' }}<span v-if="ocr.meta.time"> {{ ocr.meta.time }}</span> · 明细 {{ ocr.meta.itemCount }} 行</div>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <div class="text-sm font-semibold text-orange-600 leading-none">¥{{ ocr.meta.totalAmount || '—' }}</div>
+                  <div class="fi-hint mt-1">合计</div>
+                </div>
+              </div>
+              <div v-if="ocr.meta.discount || ocr.meta.paidAmount" class="fi-hint mt-1.5">
+                <span v-if="ocr.meta.discount">优惠 ¥{{ ocr.meta.discount }}</span>
+                <span v-if="ocr.meta.discount && ocr.meta.paidAmount"> · </span>
+                <span v-if="ocr.meta.paidAmount">实收 ¥{{ ocr.meta.paidAmount }}</span>
+              </div>
+            </div>
             <div v-if="ocr.barcodes.length" class="mt-3">
               <div class="fi-hint mb-1.5">{{ desc('ocrBarcode') }}</div>
               <div class="flex flex-wrap gap-1.5">
@@ -1231,14 +1249,16 @@
                   <div v-for="(g, gi) in ocr.groups" :key="'g-'+gi" class="px-3 py-2.5 border-b border-gray-100 last:border-0 bg-white">
                     <div class="fi-hint mb-1.5 flex items-center gap-1">
                       <span class="inline-block w-1.5 h-1.5 rounded-full bg-green-400"></span>
-                      分组 {{ gi + 1 }}<span v-if="g.lineIndices && g.lineIndices.length > 1" class="text-gray-300">· 合并 {{ g.lineIndices.length }} 行</span>
+                      {{ ocr.meta ? '明细' : '分组' }} {{ gi + 1 }}<span v-if="g.lineIndices && g.lineIndices.length > 1" class="text-gray-300">· 合并 {{ g.lineIndices.length }} 行</span>
                     </div>
                     <div class="text-xs text-gray-700 leading-relaxed space-y-0.5">
                       <div v-if="g.barcode" class="flex"><span class="text-gray-400 w-10 shrink-0">条码</span><span class="font-mono fi-fs-11">{{ g.barcode }}</span></div>
                       <div v-if="g.name" class="flex"><span class="text-gray-400 w-10 shrink-0">名称</span><span class="break-all">{{ g.name }}</span></div>
                       <div v-if="g.spec" class="flex"><span class="text-gray-400 w-10 shrink-0">规格</span><span>{{ g.spec }}</span></div>
+                      <div v-if="g.netContent" class="flex"><span class="text-gray-400 w-10 shrink-0">净含量</span><span>{{ g.netContent }}</span></div>
                       <div v-if="g.qty || g.unit" class="flex"><span class="text-gray-400 w-10 shrink-0">数量</span><span>{{ g.qty || 1 }}{{ g.unit }}</span></div>
                       <div v-if="g.price" class="flex"><span class="text-gray-400 w-10 shrink-0">价格</span><span class="text-orange-600 font-medium">¥{{ g.price }}</span></div>
+                      <div v-if="g.note" class="flex"><span class="text-gray-400 w-10 shrink-0">备注</span><span class="break-all text-gray-500">{{ g.note }}</span></div>
                       <div v-if="!g.name && !g.spec && !g.qty && !g.price && !g.barcode" class="text-gray-400 italic">无可用字段</div>
                     </div>
                     <div class="flex gap-1.5 mt-2">
@@ -4362,7 +4382,7 @@ const app = createApp({
     const products = ref([]);
     const records = ref([]);
     const barcodeCache = ref({});  // { barcode: { name, shelfLife, category, updatedAt } } — 离线条码库+保质期记忆
-    const CURRENT_VERSION = '2.37.0';   // v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
+    const CURRENT_VERSION = '2.38.0';   // v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
     const settings = reactive({ version: CURRENT_VERSION, expiringDays: 7, cloudApiKey: '', cloudBinId: '', cloudSyncEnabled: false, cloudLastSync: '', localModified: '', barcodeApiKey: '', barcodeLookupEnabled: false, ocrEngine: 'paddle', ocrEnabled: true, baiduApiKey: '', baiduSecretKey: '', ocrProxyUrl: '', categories: ['粮油米面', '调味品', '零食饮料', '生鲜果蔬', '冷冻食品', '乳品蛋类', '其他'], autoSaveInterval: 0, ocrGroupMode: true, ocrImageEnhance: true, nameCleanEnabled: true, nameCleanCase: 'smart', nameCleanMarketing: true, nameCleanCustom: '', nameCleanWhitelist: '', places: [], builtinCategories: ['剩菜剩饭'], leftoverDefaultDays: 3, simpleMode: false, fontScale: 'normal', tourDone: false });   // v2.28.4：+tourDone 首次实景导览是否已完成（仅本机，同 simpleMode 不进云同步 schema——否则云端旧快照会把「已完成」覆盖回来）；v2.25.0：+simpleMode 简洁模式（大字号 + 精简功能，默认关）+fontScale 字号档位（normal 标准 / large 大 / xlarge 超大，独立于简洁模式，切换即时生效、跨设备同步，默认 large 即大字号）；v2.21.16：+ocrGroupMode 批量 OCR 智能分组开关（持久化，默认 true，首次加载迁移）+ocrImageEnhance 识别前图像增强开关（灰度+OTSU 二值化，Tesseract 路径生效，默认 true）；v2.22.0：+nameClean* 名称清洗规则库（默认开：去营销词 / 大小写 smart / 全半角）；v2.22.2：+ocrEnabled 文字识别总开关（默认 true；关闭后所有 OCR 入口按钮变灰并提示）
 
     // v2.26.0：location/category 统一「数组 ↔ 字符串」转换（商品模型落库为逗号字符串，表单态为数组）
@@ -4871,7 +4891,7 @@ const app = createApp({
     const torchOn = ref(false);         // 手电筒开关
     const torchSupported = ref(false);  // 设备是否支持手电筒
     const albumFileRef = ref(null);     // 相册选图 input
-    const ocr = reactive({ processing: false, progress: 0, lines: [], linesTotal: 0, barcodes: [], error: '', engine: '', phase: '', paddleNote: '', rawBoxes: [], groups: [], groupMode: true, splitIndices: [], lineMap: [] });   // v2.21.0：+barcodes 条码识别结果；v2.21.5：+engine 记录实际识别引擎（paddle/tesseract）；v2.21.5+：+phase 识别阶段（paddle-dl 下载模型 / paddle-run / tess-load 加载组件 / tess-run 识别），驱动进度文案与取消按钮显隐；v2.21.8：+linesTotal 识别总行数（不限 slice 后 UI 显示「X / Y 行」用）；v2.21.10：+paddleNote Paddle 回退原因（仅 Paddle 分支失败回退 Tesseract 时写入，供 toast 提示用户为什么没用上 Paddle）；v2.21.16：+rawBoxes Paddle bbox（运行时探测，缺则空数组）+groups 智能分组结果 +groupMode 智能分组开关（默认 true，用户可在 OCR 区顶部切换）+splitIndices 已被「拆开」为单行的原行下标（这些行从分组卡片里移除，单独显示为单行按钮）；v2.21.16b：+lineMap 重组后第 i 行对应的原始 paddleBox 索引数组（UI 显示「拆开」后的真实 box 文本用）
+    const ocr = reactive({ processing: false, progress: 0, lines: [], linesTotal: 0, barcodes: [], error: '', engine: '', phase: '', paddleNote: '', rawBoxes: [], groups: [], groupMode: true, splitIndices: [], lineMap: [], meta: null });   // v2.38.0：+meta 小票结构化元信息（店名/日期/合计等，仅百度小票识别路径有值）；v2.21.5：+engine 记录实际识别引擎（paddle/tesseract）；v2.21.5+：+phase 识别阶段（paddle-dl 下载模型 / paddle-run / tess-load 加载组件 / tess-run 识别），驱动进度文案与取消按钮显隐；v2.21.8：+linesTotal 识别总行数（不限 slice 后 UI 显示「X / Y 行」用）；v2.21.10：+paddleNote Paddle 回退原因（仅 Paddle 分支失败回退 Tesseract 时写入，供 toast 提示用户为什么没用上 Paddle）；v2.21.16：+rawBoxes Paddle bbox（运行时探测，缺则空数组）+groups 智能分组结果 +groupMode 智能分组开关（默认 true，用户可在 OCR 区顶部切换）+splitIndices 已被「拆开」为单行的原行下标（这些行从分组卡片里移除，单独显示为单行按钮）；v2.21.16b：+lineMap 重组后第 i 行对应的原始 paddleBox 索引数组（UI 显示「拆开」后的真实 box 文本用）
     const cloudSyncing = ref(false);
     const cloudSyncStatus = ref('');
     // ===== v2.34.11：自动同步的「静默状态指示」=====
@@ -5410,6 +5430,18 @@ const app = createApp({
 
     const changelog = [
       // 近期版本：保留完整条目
+      {
+        version: "2.38.0",
+        date: "2026-11-30",
+        items: [
+          "「百度云」识别引擎改为走百度的**购物小票识别**：不再只给一堆文本行，而是直接解析出**店名、消费日期、总金额、优惠、实收**与**商品明细**（名称 / 单价 / 数量 / 小计）。识别结果顶部会出现一张小票信息卡，先让你确认拍到的是哪张票",
+          "明细按商品逐条列出，点「加入批量」即可入库。百度把条码单独拆成一行、或把店内码拼在名称后的情况都已处理：自动并回上一条、名称干净利落",
+          "称重商品（如「仔姜 0.199kg × 15.60」）按**1 件**记，真实重量写进**净含量**，单价与店内码写进备注 —— 库存仍按件管，信息一条不丢",
+          "小票上的「店内码」（EAN-13 前缀 20–29，只在该店有效）**不写入商品条码**，避免入库后拿去查询永远查不到；它仍保留在备注里可对账",
+          "百度**按接口单独授权**：只开通「购物小票识别」的密钥无法调用通用文字识别。识别失败时会如实告诉你原因（未配置 / 未开通该接口 / 额度用尽），并自动回退本地 Paddle 或 Tesseract，不会卡住",
+          "使用前提不变：需要自建代理（`proxy/server.js`）并在设置里填代理地址，AK/SK 只存在于代理服务端的环境变量，不进网页、不进仓库、不进云同步。代理新增 `/baidu-receipt` 接口；SW 缓存 v124 → v125"
+        ]
+      },
       {
         version: "2.37.0",
         date: "2026-11-22",
@@ -8105,7 +8137,7 @@ const app = createApp({
       const e = settings.ocrEngine || 'paddle';
       if (e === 'baidu') {
         return settings.ocrProxyUrl
-          ? '百度云识别在服务器完成，精度最高且不受设备限制（苹果设备推荐）。每次识别需联网，图片会上传到你的代理服务。'
+          ? '百度云走「购物小票识别」：识别在服务器完成，直接给出店名、日期、总金额和商品明细（名称/单价/数量/小计），中文小票准确率明显高于本地模型（苹果设备推荐）。每次识别需联网，图片会上传到你的代理服务。'
           : '百度云识别需先填下方代理地址。代理没配好会自动回退本地识别，不会卡住。';
       }
       if (e === 'tesseract') {
@@ -8121,7 +8153,7 @@ const app = createApp({
     // 加了百度后会把 baidu 误显示成 Tesseract —— 用户据此判断「是不是云端识别」时会看错。
     const ocrEngineLabel = computed(() => {
       if (ocr.engine === 'paddle') return 'Paddle 本地';
-      if (ocr.engine === 'baidu') return '百度云';
+      if (ocr.engine === 'baidu') return '百度小票';
       if (ocr.engine === 'tesseract') return 'Tesseract';
       return '';
     });
@@ -8449,6 +8481,7 @@ const app = createApp({
       ocr.groups = [];       // v2.21.16：智能分组结果
       ocr.splitIndices = []; // v2.21.16：被「拆开」回单行的原行下标
       ocr.lineMap = [];      // v2.21.16b：重组后第 i 行对应的原始 box 索引数组（每次识别前清空）
+      ocr.meta = null;       // v2.38.0：小票元信息（店名/日期/合计），每次识别前清空
     }
 
     // ===== v2.34.0：百度云 OCR（经自建代理，SK 只在服务端）=====
@@ -8474,9 +8507,100 @@ const app = createApp({
       return c.toDataURL('image/jpeg', 0.85).split(',')[1];
     }
 
+    // ===== v2.38.0：百度「购物小票识别」（shopping_receipt）=====
+    // ❗百度按【接口】单独授权，不是开了 OCR 就都能调。实测这组 AK/SK 的 scope 只有
+    //   brain_ocr_brain_shopping_receipt：shopping_receipt 正常，而 general_basic /
+    //   accurate_basic / general / receipt / invoice 一律返回 error_code 6（No permission）。
+    //   所以「百度云」引擎定位为**小票专用**：直接打 /baidu-receipt 拿结构化明细。
+    //   若代理是旧版（无该路由 → 404），回退 /baidu-ocr 的通用通道，保持向后兼容。
+
+    const RECEIPT_CODE_RE = /^\d{8,}$/;
+
+    // 百度 table 的两类脏数据在这里收口（实测都会出现）：
+    //   ① 贴在商品名下方的条码被拆成独立一行 →「仔姜」+「2100871003105」
+    //   ② 内部码直接拼在名称尾部        →「绿豆芽2100741001200」
+    function splitTrailingCode(rawName) {
+      const s = String(rawName || '').trim();
+      const m = s.match(/^(.*?)\s*(\d{8,})$/);
+      if (!m) return { text: s, code: '' };
+      const text = m[1].trim();
+      // 整串都是数字时别剥成空名，原样留着当「码」行处理
+      return text ? { text, code: m[2] } : { text: s, code: '' };
+    }
+
+    function normalizeReceiptItems(items) {
+      const out = [];
+      (Array.isArray(items) ? items : []).forEach(it => {
+        const rawName = String((it && it.name) || '').trim();
+        if (!rawName) return;
+        const hasNum = !!(String(it.quantity || '').trim() || String(it.unitPrice || '').trim() || String(it.subtotal || '').trim());
+        // 纯码行（无数量/单价/小计）→ 并入上一条当条码候选，不单独成组
+        if (RECEIPT_CODE_RE.test(rawName) && !hasNum && out.length) {
+          if (!out[out.length - 1].code) out[out.length - 1].code = rawName;
+          return;
+        }
+        const { text, code } = splitTrailingCode(rawName);
+        out.push({
+          name: text,
+          code: code || (RECEIPT_CODE_RE.test(rawName) ? rawName : ''),
+          quantity: String(it.quantity || '').trim(),
+          unitPrice: String(it.unitPrice || '').trim(),
+          subtotal: String(it.subtotal || '').trim(),
+        });
+      });
+      return out;
+    }
+
+    // EAN-13 前缀 20–29 是标准定义的「店内码」（称重商品/店内自编码），只在该店有效、
+    // 拿去查商品信息一定查不到 → 不写入 barcode 字段，只在备注里留痕供对账。
+    function isStoreInternalCode(code) {
+      return /^2\d{12}$/.test(String(code || ''));
+    }
+
+    // 归一化条目 → 复用现有「分组卡片」结构（name/spec/qty/unit/price/barcode），UI 与本地引擎完全一致。
+    // 称重商品口径（用户 2026-11-30 确认）：数量记 1 件，真实重量进「净含量」，单价留在备注。
+    function receiptItemsToGroups(items) {
+      return items.map(it => {
+        const qtyNum = parseFloat(it.quantity);
+        const hasQty = isFinite(qtyNum) && qtyNum > 0;
+        const weight = hasQty && qtyNum < 10 && !Number.isInteger(qtyNum);
+        const unitPrice = parseFloat(it.unitPrice);
+        const sub = it.subtotal
+          || (hasQty && isFinite(unitPrice) ? (qtyNum * unitPrice).toFixed(2) : '')
+          || it.unitPrice
+          || '';
+        const storeCode = isStoreInternalCode(it.code);
+        const barcode = (it.code && !storeCode && extractBarcodes(it.code).length) ? it.code : '';
+        const noteParts = [];
+        if (weight && isFinite(unitPrice)) noteParts.push('单价 ¥' + it.unitPrice + '/kg');
+        if (storeCode) noteParts.push('店内码 ' + it.code);
+        return {
+          name: it.name,
+          spec: '',
+          qty: weight ? 1 : (hasQty ? Math.round(qtyNum) : 1),
+          unit: '',
+          price: sub,
+          barcode,
+          netContent: weight ? (it.quantity + 'kg') : '',
+          note: noteParts.join(' '),
+          lineIndices: [],
+        };
+      }).filter(g => g.name);
+    }
+
+    async function postBaiduProxy(endpoint, image) {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      return { status: resp.status, ok: resp.ok, data };
+    }
+
     async function tryBaiduOcr(canvas) {
-      const url = String(settings.ocrProxyUrl || '').trim().replace(/\/+$/, '');
-      if (!url) {
+      const base = String(settings.ocrProxyUrl || '').trim().replace(/\/+$/, '');
+      if (!base) {
         ocr.paddleNote = '未配置代理地址';
         return false;
       }
@@ -8488,41 +8612,71 @@ const app = createApp({
         const tick = setInterval(() => {
           if (ocr.progress < 85) ocr.progress += 6;
         }, 450);
-        let data;
+        // 只压一次图，两条通道复用同一个 base64（避免重复 toDataURL 开销）
+        const b64 = canvasToBaiduBase64(canvas);
+        let res;
         try {
-          const resp = await fetch(url + '/baidu-ocr', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image: canvasToBaiduBase64(canvas) }),
-          });
-          data = await resp.json().catch(() => ({}));
-          if (!resp.ok) {
-            throw new Error(data.error || ('HTTP ' + resp.status));
-          }
+          res = await postBaiduProxy(base + '/baidu-receipt', b64);
+          if (res.status === 404) res = await postBaiduProxy(base + '/baidu-ocr', b64);   // 旧版代理
         } finally {
           clearInterval(tick);
         }
+        if (!res.ok) throw new Error((res.data && res.data.error) || ('HTTP ' + res.status));
 
-        const words = Array.isArray(data.words) ? data.words.map(s => String(s).trim()).filter(Boolean) : [];
+        const words = Array.isArray(res.data && res.data.words)
+          ? res.data.words.map(s => String(s).trim()).filter(Boolean) : [];
+
+        // ---- 结构化小票路径 ----
+        const receipt = res.data && res.data.receipt;
+        if (receipt) {
+          const items = normalizeReceiptItems(receipt.items);
+          if (!items.length && !words.length) {
+            ocr.paddleNote = '未识别到小票内容';
+            return false;
+          }
+          ocr.lines = words;
+          ocr.linesTotal = words.length;
+          ocr.lineMap = [];
+          ocr.rawBoxes = [];
+          ocr.groups = receiptItemsToGroups(items);
+          ocr.splitIndices = [];
+          ocr.barcodes = [...new Set(
+            items.map(i => i.code).filter(c => c && !isStoreInternalCode(c) && extractBarcodes(c).length)
+          )].slice(0, 6);
+          ocr.meta = {
+            shopName: receipt.shopName || '',
+            date: receipt.date || '',
+            time: receipt.time || '',
+            totalAmount: receipt.totalAmount || '',
+            paidAmount: receipt.paidAmount || '',
+            discount: receipt.discount || '',
+            itemCount: items.length,
+          };
+          ocr.engine = 'baidu';
+          ocr.paddleNote = '';
+          return true;
+        }
+
+        // ---- 兼容路径：旧代理 / 已开通通用接口 → 纯文本行 ----
         if (!words.length) {
           ocr.paddleNote = '百度未识别到文字';
           return false;
         }
-
         ocr.lines = words;
         ocr.linesTotal = words.length;
         ocr.lineMap = [];
-        ocr.rawBoxes = [];                                   // accurate_basic 不返回坐标，无 bbox 可用
+        ocr.rawBoxes = [];                                   // 通用接口不返回坐标，无 bbox 可用
         ocr.groups = groupOcrLines(words, []);               // 无坐标 → 走启发式分组
         ocr.splitIndices = [];
         ocr.barcodes = [...new Set(extractBarcodes(words.join('\n')))].slice(0, 6);
+        ocr.meta = null;
         ocr.engine = 'baidu';
         ocr.paddleNote = '';
         return true;
       } catch (e) {
         const msg = String((e && e.message) || e);
         console.warn('[FoodIn][Baidu] OCR 失败：', msg);
-        // 把真实原因透给用户（未配置凭证 / 额度用尽 / AK错误 / 网络不通 都能一眼看出来）
+        // 把真实原因透给用户（未配置凭证 / 只开通小票接口 / 额度用尽 / AK错误 / 网络不通 都能一眼看出来）
         ocr.paddleNote = '云识别失败（' + msg.slice(0, 60) + '）';
         return false;
       }
@@ -9197,6 +9351,9 @@ const app = createApp({
       if (group.qty) item.quantity = Number(group.qty) || 1;
       // unit 字段在 batchItem 不存在，附带在 note 末尾（不替换用户已写内容）
       if (group.unit) item.note = (item.note ? item.note + ' ' : '') + group.unit;
+      // v2.38.0：小票称重商品——真实重量进「净含量」，单价说明进备注（数量已按 1 件记）
+      if (group.netContent) item.netContent = String(group.netContent);
+      if (group.note) item.note = (item.note ? item.note + ' ' : '') + group.note;
       if (group.price) item.price = String(group.price);
       if (group.barcode) item.barcode = group.barcode;
       batchItems.value.push(item);
@@ -9267,6 +9424,9 @@ const app = createApp({
     // v2.21.16：找出既不在任何分组、也不在 splitIndices 中的「孤立行」下标（防御性：理论上 groupOcrLines 已分配所有 name/other 行，剩 price 行会在分组内）
     function ungroupedLineIndices() {
       if (!ocr.lines || !ocr.lines.length) return [];
+      // v2.38.0：小票结构化路径的 groups 由百度 table 直接生成（无 lineIndices 映射），
+      //   明细已完整覆盖，不需要「其他识别行」兜底 —— 否则每行都会被重复列一遍。
+      if (ocr.meta) return [];
       const used = new Set();
       (ocr.groups || []).forEach(g => (g.lineIndices || []).forEach(i => used.add(i)));
       (ocr.splitIndices || []).forEach(i => used.add(i));

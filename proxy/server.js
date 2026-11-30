@@ -8,10 +8,18 @@
 // 因此 SK 只存在于本服务的环境变量里，前端只跟本代理说话。
 //
 // 协议（前端 ↔ 本服务）：
-//   GET  /health                 → { ok: true, configured: bool }
+//   GET  /health                 → { ok: true, configured: bool, receipt: bool }
 //   POST /baidu-ocr  { image: "<base64，不含 data: 前缀>" }
-//        → { words: ["...", ...] }            识别成功
+//        → { words: ["...", ...] }            通用文字识别（accurate_basic）
+//   POST /baidu-receipt { image: "<base64，不含 data: 前缀>" }
+//        → { receipt: {...}, words: [...] }   购物小票识别（shopping_receipt，结构化）
 //        → 4xx/5xx { error: "...", detail }   失败
+//
+// ❗百度按【接口】单独授权，不是开了 OCR 就都能调。实测某组 AK/SK 只开了
+//   brain_ocr_brain_shopping_receipt：shopping_receipt 正常，general_basic /
+//   accurate_basic / general / receipt / invoice 全返回 error_code 6（No permission）。
+//   因此前端「百度云」引擎现已定位为「小票专用」，走 /baidu-receipt；
+//   /baidu-ocr 保留给已开通通用接口的旧部署，前端会做 404 兜底回退。
 //
 // 环境变量：
 //   BAIDU_AK         百度智能云 API Key      （必填）
@@ -101,6 +109,145 @@ async function baiduOcr(imageBase64) {
 }
 
 // ------------------------------------------------------------
+// 购物小票识别（shopping_receipt）：返回结构化字段 + 商品明细表
+// ------------------------------------------------------------
+// 百度返回的 words_result 是「数组包一层对象」，且每个字段是 [{ word }] 形式，
+// 这里统一拍平成普通字符串，前端拿到即可直接用，不必再关心百度的嵌套形状。
+// probability=true：明细行带置信度，前端可据此提示低置信行（小票打印模糊时常见）。
+async function baiduReceipt(imageBase64) {
+  const token = await getAccessToken();
+  const url = 'https://aip.baidubce.com/rest/2.0/ocr/v1/shopping_receipt'
+    + '?access_token=' + encodeURIComponent(token);
+
+  const body = 'image=' + encodeURIComponent(imageBase64) + '&probability=true';
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Accept': 'application/json',
+    },
+    body,
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (data.error_code) {
+    throw new Error(
+      '百度小票识别失败 [' + data.error_code + ']：' + (data.error_msg || '未知错误')
+    );
+  }
+
+  const wr = Array.isArray(data.words_result) ? data.words_result[0] : null;
+  if (!wr) return { receipt: null, words: [], logId: data.log_id };
+
+  const pick = (k) => {
+    const v = wr[k];
+    return (Array.isArray(v) && v[0] && typeof v[0].word === 'string') ? v[0].word.trim() : '';
+  };
+
+  const items = (Array.isArray(wr.table) ? wr.table : []).map(row => {
+    const f = (k) => (row[k] && typeof row[k].word === 'string') ? row[k].word.trim() : '';
+    const conf = row.product && row.product.probability && typeof row.product.probability.average === 'number'
+      ? row.product.probability.average : null;
+    return {
+      name: f('product'),
+      quantity: f('quantity'),
+      unitPrice: f('unit_price'),
+      subtotal: f('subtotal_amount'),
+      confidence: conf,
+    };
+  }).filter(it => it.name || it.quantity || it.unitPrice || it.subtotal);
+
+  // 展平出「文本行」：既给前端做单行兜底，也让现有的条码提取逻辑能复用
+  const words = [];
+  if (pick('shop_name')) words.push(pick('shop_name'));
+  if (pick('consumption_date')) words.push('消费日期：' + pick('consumption_date'));
+  items.forEach(it => {
+    words.push([it.name, it.quantity && ('x' + it.quantity), it.unitPrice, it.subtotal]
+      .filter(Boolean).join(' '));
+  });
+  if (pick('total_amount')) words.push('合计 ' + pick('total_amount'));
+
+  return {
+    receipt: {
+      shopName: pick('shop_name'),
+      receiptNum: pick('receipt_num'),
+      machineNum: pick('machine_num'),
+      employeeNum: pick('employee_num'),
+      date: pick('consumption_date'),
+      time: pick('consumption_time'),
+      totalAmount: pick('total_amount'),
+      paidAmount: pick('paid_amount'),
+      discount: pick('discount'),
+      change: pick('change'),
+      currency: pick('currency'),
+      printDate: pick('print_date'),
+      items,
+    },
+    words,
+    logId: data.log_id,
+  };
+}
+
+// ------------------------------------------------------------
+// 共用的图片 POST 处理：读 body → 校验 → 剥 data: 前缀 → 调百度 → 回包
+// 两个 OCR 路由只有「调哪个百度接口」不同，其余完全一致，抽出来避免两份漂移。
+// ------------------------------------------------------------
+function handleImagePost(req, res, handler) {
+  let size = 0;
+  const chunks = [];
+  let aborted = false;
+
+  req.on('data', c => {
+    size += c.length;
+    if (size > MAX_BODY) {
+      aborted = true;
+      send(res, 413, { error: '图片过大（超过 10MB 限制）' });
+      req.destroy();
+      return;
+    }
+    chunks.push(c);
+  });
+
+  req.on('end', async () => {
+    if (aborted) return;
+    try {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      let image = '';
+      try {
+        image = (JSON.parse(raw || '{}').image || '').trim();
+      } catch {
+        send(res, 400, { error: '请求体不是合法 JSON' });
+        return;
+      }
+
+      if (!image) {
+        send(res, 400, { error: '缺少 image 字段' });
+        return;
+      }
+      if (!AK || !SK) {
+        send(res, 503, {
+          error: '代理未配置百度凭证',
+          detail: '请在本服务的环境变量中设置 BAIDU_AK 与 BAIDU_SK 后重启。',
+        });
+        return;
+      }
+
+      // 前端可能带 data:image/...;base64, 前缀，这里兜底剥掉
+      image = image.replace(/^data:image\/[^;]+;base64,/, '');
+
+      const out = await handler(image);
+      send(res, 200, out);
+    } catch (err) {
+      send(res, 502, { error: String((err && err.message) || err) });
+    }
+  });
+
+  req.on('error', () => { try { req.destroy(); } catch {} });
+}
+
+// ------------------------------------------------------------
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', ALLOW_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
@@ -131,62 +278,19 @@ const server = http.createServer((req, res) => {
 
   // ---- 健康检查 / 前端探测代理是否已配置 ----
   if (req.method === 'GET' && path === '/health') {
-    send(res, 200, { ok: true, configured: Boolean(AK && SK) });
+    send(res, 200, { ok: true, configured: Boolean(AK && SK), receipt: true });
     return;
   }
 
-  // ---- OCR ----
+  // ---- 通用文字识别（旧通道，需应用已开通 accurate_basic） ----
   if (req.method === 'POST' && path === '/baidu-ocr') {
-    let size = 0;
-    const chunks = [];
-    let aborted = false;
+    handleImagePost(req, res, baiduOcr);
+    return;
+  }
 
-    req.on('data', c => {
-      size += c.length;
-      if (size > MAX_BODY) {
-        aborted = true;
-        send(res, 413, { error: '图片过大（超过 10MB 限制）' });
-        req.destroy();
-        return;
-      }
-      chunks.push(c);
-    });
-
-    req.on('end', async () => {
-      if (aborted) return;
-      try {
-        const raw = Buffer.concat(chunks).toString('utf8');
-        let image = '';
-        try {
-          image = (JSON.parse(raw || '{}').image || '').trim();
-        } catch {
-          send(res, 400, { error: '请求体不是合法 JSON' });
-          return;
-        }
-
-        if (!image) {
-          send(res, 400, { error: '缺少 image 字段' });
-          return;
-        }
-        if (!AK || !SK) {
-          send(res, 503, {
-            error: '代理未配置百度凭证',
-            detail: '请在本服务的环境变量中设置 BAIDU_AK 与 BAIDU_SK 后重启。',
-          });
-          return;
-        }
-
-        // 前端可能带 data:image/...;base64, 前缀，这里兜底剥掉
-        image = image.replace(/^data:image\/[^;]+;base64,/, '');
-
-        const out = await baiduOcr(image);
-        send(res, 200, out);
-      } catch (err) {
-        send(res, 502, { error: String((err && err.message) || err) });
-      }
-    });
-
-    req.on('error', () => { try { req.destroy(); } catch {} });
+  // ---- 购物小票识别（结构化，前端「百度云」引擎主用） ----
+  if (req.method === 'POST' && path === '/baidu-receipt') {
+    handleImagePost(req, res, baiduReceipt);
     return;
   }
 

@@ -35,6 +35,7 @@ _*.txt
 _*.log
 _*.json
 _*.html
+_*.css
 _extracted.js
 *.bak
 
