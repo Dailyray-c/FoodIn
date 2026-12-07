@@ -1,18 +1,20 @@
 // ============================================================
-// FoodIn 百度 OCR 代理服务  proxy/server.js
+// FoodIn 代理服务  proxy/server.js
 // ------------------------------------------------------------
-// 为什么需要它：百度 AI 开放平台的接口【不返回 CORS 响应头】，
-// 浏览器无法直连（预检 400、POST 401，均无 Access-Control-Allow-Origin）。
-// 且官方明确禁止把 AK/SK 硬编码在客户端 —— SK 一旦泄漏可被盗刷额度。
-//
-// 因此 SK 只存在于本服务的环境变量里，前端只跟本代理说话。
+// 两个用途：
+//   ① 百度 OCR —— 百度接口不返回 CORS 响应头，且 AK/SK 不能放前端；
+//   ② DeepSeek AI —— 密钥同样不能放前端，且需要统一限流 / 参数白名单。
 //
 // 协议（前端 ↔ 本服务）：
-//   GET  /health                 → { ok: true, configured: bool, receipt: bool }
+//   GET  /health                 → { ok, configured, receipt, ai, asr, model }
 //   POST /baidu-ocr  { image: "<base64，不含 data: 前缀>" }
 //        → { words: ["...", ...] }            通用文字识别（accurate_basic）
 //   POST /baidu-receipt { image: "<base64，不含 data: 前缀>" }
 //        → { receipt: {...}, words: [...] }   购物小票识别（shopping_receipt，结构化）
+//   POST /ai/chat  { messages, max_tokens?, json?, thinking? }
+//        → { content, finish, usage, model }  DeepSeek Chat（默认关思考、默认 JSON 输出）
+//   POST /ai/asr   multipart/form-data（字段 file，WAV/Ogg Opus）
+//        → { text, duration_ms }              DeepSeek 语音转文字
 //        → 4xx/5xx { error: "...", detail }   失败
 //
 // ❗百度按【接口】单独授权，不是开了 OCR 就都能调。实测某组 AK/SK 只开了
@@ -22,10 +24,14 @@
 //   /baidu-ocr 保留给已开通通用接口的旧部署，前端会做 404 兜底回退。
 //
 // 环境变量：
-//   BAIDU_AK         百度智能云 API Key      （必填；也可写在同目录 secrets.json）
-//   BAIDU_SK         百度智能云 Secret Key   （必填；也可写在同目录 secrets.json）
-//   PORT             监听端口（宿主注入，默认 8080）
-//   ALLOW_ORIGIN     允许的前端来源，默认 *  （生产建议收敛到 Pages 域名）
+//   BAIDU_AK           百度智能云 API Key      （OCR 必填；也可写在同目录 secrets.json）
+//   BAIDU_SK           百度智能云 Secret Key   （OCR 必填；也可写在同目录 secrets.json）
+//   DEEPSEEK_API_KEY   DeepSeek API Key        （AI 必填；也可写在同目录 secrets.json）
+//   DEEPSEEK_BASE      DeepSeek 接口根地址，默认 https://api.deepseek.com
+//   AI_MODEL           模型名，默认 deepseek-flash
+//   AI_RATE_PER_MIN    每 IP 每分钟 AI 请求上限，默认 30
+//   PORT               监听端口（宿主注入，默认 8080）
+//   ALLOW_ORIGIN       允许的前端来源，默认 *  （生产建议收敛到 Pages 域名）
 //
 // 启动：node proxy/server.js
 // 发布：见 proxy/README.md「放到哪运行」（GitHub Pages 跑不了本服务）
@@ -208,6 +214,214 @@ async function baiduReceipt(imageBase64) {
 }
 
 // ------------------------------------------------------------
+// DeepSeek AI：密钥同样只在本服务
+// ------------------------------------------------------------
+// 为什么不让浏览器直连：密钥会随网页分发；且代理需要统一限流、限制 max_tokens、
+// 只接受白名单参数，避免代理地址泄漏后被人拿去刷额度。
+const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY || localSecrets.DEEPSEEK_API_KEY || '';
+const DEEPSEEK_BASE = (process.env.DEEPSEEK_BASE || 'https://api.deepseek.com').replace(/\/+$/, '');
+const AI_MODEL = process.env.AI_MODEL || 'deepseek-flash';
+const AI_RATE_PER_MIN = Number(process.env.AI_RATE_PER_MIN || 30);
+const AI_TIMEOUT_MS = 45000;
+const ASR_TIMEOUT_MS = 60000;
+
+// 每 IP 每分钟限流（单实例内存即可；宿主重启后清零，可接受）
+const aiBuckets = new Map();
+function allowAi(ip) {
+  const now = Date.now();
+  const b = aiBuckets.get(ip) || { start: now, n: 0 };
+  if (now - b.start > 60000) { b.start = now; b.n = 0; }
+  b.n += 1;
+  aiBuckets.set(ip, b);
+  return b.n <= AI_RATE_PER_MIN;
+}
+
+// 读原始 body：超限时先回包再销毁 —— socket 断了就发不出 413
+function readRawBody(req, res, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    let done = false;
+    const chunks = [];
+    req.on('data', c => {
+      if (done) return;
+      size += c.length;
+      if (size > limit) {
+        done = true;
+        send(res, 413, { error: '请求体过大' });
+        req.destroy();
+        reject(Object.assign(new Error('too large'), { handled: true }));
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on('end', () => { if (!done) resolve(Buffer.concat(chunks)); });
+    req.on('error', reject);
+  });
+}
+
+// ------------------------------------------------------------
+// POST /ai/chat
+// 只转发白名单参数：model 固定、max_tokens 封顶、messages 限条数/长度。
+// 默认关闭思考模式（搜索/菜谱要低延迟），默认 JSON 输出。
+// ------------------------------------------------------------
+async function aiChat(req, res) {
+  if (!DEEPSEEK_KEY) {
+    send(res, 503, {
+      error: 'AI 未配置',
+      detail: '请在环境变量（或同目录 secrets.json）中设置 DEEPSEEK_API_KEY 后重启。',
+    });
+    return;
+  }
+
+  const ip = (req.socket && req.socket.remoteAddress) || 'unknown';
+  if (!allowAi(ip)) {
+    send(res, 429, { error: '请求太频繁，请稍后再试' });
+    return;
+  }
+
+  let body;
+  try {
+    const raw = await readRawBody(req, res, 2 * 1024 * 1024);
+    body = JSON.parse(raw.toString('utf8') || '{}');
+  } catch (e) {
+    if (e && e.handled) return;   // readRawBody 已经回过 413
+    send(res, 400, { error: '请求体不是合法 JSON' });
+    return;
+  }
+
+  const msgs = Array.isArray(body.messages) ? body.messages.slice(0, 12) : [];
+  if (!msgs.length) {
+    send(res, 400, { error: '缺少 messages' });
+    return;
+  }
+
+  const messages = msgs.map(m => ({
+    role: ['system', 'user', 'assistant'].includes(m && m.role) ? m.role : 'user',
+    content: String((m && m.content) == null ? '' : m.content).slice(0, 100000),
+  })).filter(m => m.content);
+
+  if (!messages.length) {
+    send(res, 400, { error: 'messages 内容为空' });
+    return;
+  }
+
+  const payload = {
+    model: AI_MODEL,
+    messages,
+    max_tokens: Math.max(64, Math.min(Number(body.max_tokens) || 1200, 2048)),
+    stream: false,
+    thinking: { type: body.thinking === true ? 'enabled' : 'disabled' },
+  };
+  if (body.json !== false) payload.response_format = { type: 'json_object' };
+
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AI_TIMEOUT_MS);
+  try {
+    const r = await fetch(DEEPSEEK_BASE + '/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + DEEPSEEK_KEY,
+      },
+      body: JSON.stringify(payload),
+      signal: ctl.signal,
+    });
+
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (data.error && data.error.message) || data.message || ('DeepSeek HTTP ' + r.status);
+      send(res, r.status === 429 ? 429 : 502, { error: msg });
+      return;
+    }
+
+    const choice = (data.choices && data.choices[0]) || {};
+    send(res, 200, {
+      content: (choice.message && choice.message.content) || '',
+      finish: choice.finish_reason || '',
+      usage: data.usage || null,
+      model: data.model || AI_MODEL,
+    });
+  } catch (e) {
+    const aborted = e && e.name === 'AbortError';
+    send(res, aborted ? 504 : 502, {
+      error: aborted ? 'AI 响应超时' : String((e && e.message) || e),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ------------------------------------------------------------
+// POST /ai/asr
+// 不解析 multipart：按原始字节转发，保留原始 Content-Type（含 boundary）。
+// DeepSeek 只收 16-bit PCM WAV / Ogg Opus，≤8MiB、≤120 秒（前端负责转码）。
+// ------------------------------------------------------------
+async function aiAsr(req, res) {
+  if (!DEEPSEEK_KEY) {
+    send(res, 503, {
+      error: 'AI 未配置',
+      detail: '请在环境变量（或同目录 secrets.json）中设置 DEEPSEEK_API_KEY 后重启。',
+    });
+    return;
+  }
+
+  const ip = (req.socket && req.socket.remoteAddress) || 'unknown';
+  if (!allowAi(ip)) {
+    send(res, 429, { error: '请求太频繁，请稍后再试' });
+    return;
+  }
+
+  const ct = String(req.headers['content-type'] || '');
+  if (!/^multipart\/form-data/i.test(ct)) {
+    send(res, 400, { error: '需要 multipart/form-data' });
+    return;
+  }
+
+  let buf;
+  try {
+    buf = await readRawBody(req, res, 8 * 1024 * 1024);
+  } catch (e) {
+    if (e && e.handled) return;   // readRawBody 已经回过 413
+    send(res, 400, { error: '读取音频失败' });
+    return;
+  }
+  if (!buf.length) {
+    send(res, 400, { error: '音频为空' });
+    return;
+  }
+
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ASR_TIMEOUT_MS);
+  try {
+    const r = await fetch(DEEPSEEK_BASE + '/v1/tools/asr', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + DEEPSEEK_KEY,
+        'Content-Type': ct,
+      },
+      body: buf,
+      signal: ctl.signal,
+    });
+
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (data.error && data.error.message) || data.message || ('ASR HTTP ' + r.status);
+      send(res, r.status === 429 ? 429 : 502, { error: msg });
+      return;
+    }
+
+    send(res, 200, { text: data.text || '', duration_ms: data.duration_ms || 0 });
+  } catch (e) {
+    const aborted = e && e.name === 'AbortError';
+    send(res, aborted ? 504 : 502, {
+      error: aborted ? '语音识别超时' : String((e && e.message) || e),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ------------------------------------------------------------
 // 共用的图片 POST 处理：读 body → 校验 → 剥 data: 前缀 → 调百度 → 回包
 // 两个 OCR 路由只有「调哪个百度接口」不同，其余完全一致，抽出来避免两份漂移。
 // ------------------------------------------------------------
@@ -295,7 +509,26 @@ const server = http.createServer((req, res) => {
 
   // ---- 健康检查 / 前端探测代理是否已配置 ----
   if (req.method === 'GET' && path === '/health') {
-    send(res, 200, { ok: true, configured: Boolean(AK && SK), receipt: true });
+    send(res, 200, {
+      ok: true,
+      configured: Boolean(AK && SK),
+      receipt: true,
+      ai: Boolean(DEEPSEEK_KEY),
+      asr: true,
+      model: AI_MODEL,
+    });
+    return;
+  }
+
+  // ---- DeepSeek Chat（找商品 / 菜谱共用） ----
+  if (req.method === 'POST' && path === '/ai/chat') {
+    aiChat(req, res);
+    return;
+  }
+
+  // ---- DeepSeek 语音转文字 ----
+  if (req.method === 'POST' && path === '/ai/asr') {
+    aiAsr(req, res);
     return;
   }
 
@@ -316,5 +549,6 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('[FoodIn proxy] listening on :' + PORT
-    + '  | AK/SK ' + (AK && SK ? '已配置' : '未配置（/health 会返回 configured:false）'));
+    + '  | AK/SK ' + (AK && SK ? '已配置' : '未配置（/health 会返回 configured:false）')
+    + '  | DeepSeek ' + (DEEPSEEK_KEY ? ('已配置 · ' + AI_MODEL) : '未配置（/health 会返回 ai:false）'));
 });

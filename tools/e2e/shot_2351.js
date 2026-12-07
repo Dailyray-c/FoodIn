@@ -1,5 +1,6 @@
-// v2.35.1 高级设置页「四张配置卡平铺」—— 截图 + 断言
-// 重点：不再有二次点击（列表行 → 详情页），四张卡在本页直接可配置
+// v2.35.1 高级设置页「配置卡平铺」—— 截图 + 断言
+// v2.39.0：新增第 5 张「AI 助手（DeepSeek）」卡
+// 重点：不再有二次点击（列表行 → 详情页），各卡在本页直接可配置
 const { chromium } = require('playwright');
 const fs = require('fs');
 const DIR = '_shots_2351';
@@ -57,6 +58,7 @@ const CARDS = [
   { title: '条码查询增强',  color: 'orange', bodyKey: 'API Key',                        settingKey: 'barcodeLookupEnabled' },
   { title: '名称清洗规则',  color: 'violet', bodyKey: '英文大小写',                     settingKey: 'nameCleanEnabled' },
   { title: '文字识别（小票 OCR）', color: 'green', bodyKey: '识别引擎',                 settingKey: 'ocrEnabled' },
+  { title: 'AI 助手（DeepSeek）', color: 'violet', bodyKey: 'AI 代理地址',              settingKey: 'aiEnabled' },   // v2.39.0
 ];
 
 (async () => {
@@ -77,7 +79,7 @@ const CARDS = [
     const cardTitles = [...document.querySelectorAll('div.text-sm, .fi-card-title')].map(e => (e.textContent || '').trim());
     return {
       hasEntry: cardTitles.includes('高级设置'),
-      leaked: ['云端数据同步', '条码查询增强', '名称清洗规则', '文字识别（小票 OCR）'].filter(t => cardTitles.includes(t)),
+      leaked: ['云端数据同步', '条码查询增强', '名称清洗规则', '文字识别（小票 OCR）', 'AI 助手（DeepSeek）'].filter(t => cardTitles.includes(t)),
     };
   });
   check('设置主页有「高级设置」入口卡', home.hasEntry);
@@ -98,8 +100,8 @@ const CARDS = [
       topBar: (() => { const e = document.querySelector('.fi-hint.leading-tight'); return e ? e.textContent.trim() : ''; })(),
     };
   });
-  check('本页平铺 4 张卡', flat.cardCount === 4, '实际 ' + flat.cardCount);
-  check('四张卡标题齐全', CARDS.every(c => flat.titles.includes(c.title)), JSON.stringify(flat.titles.slice(0, 6)));
+  check('本页平铺 5 张卡', flat.cardCount === 5, '实际 ' + flat.cardCount);
+  check('五张卡标题齐全', CARDS.every(c => flat.titles.includes(c.title)), JSON.stringify(flat.titles.slice(0, 6)));
   check('手机顶栏页名 = 高级设置', flat.topBar === '高级设置', JSON.stringify(flat.topBar));
   console.log('       可见开关数 =', flat.switches);
 
@@ -233,7 +235,7 @@ const CARDS = [
   check('真实开关可关闭简洁模式', swOff === false, 'checked=' + swOff);
   await goPage(p, 'settingsAdvanced', 600);
   const advCardsBack = await p.evaluate(() => [...document.querySelectorAll('.fi-card')].filter(e => e.offsetParent !== null).length);
-  check('关闭简洁模式后高级设置页恢复 4 张卡', advCardsBack === 4, 'cards=' + advCardsBack);
+  check('关闭简洁模式后高级设置页恢复 5 张卡', advCardsBack === 5, 'cards=' + advCardsBack);
 
 
   // ===== 9. 桌面版 =====
@@ -247,13 +249,13 @@ const CARDS = [
   await openAdvanced(d);
   await d.screenshot({ path: `${DIR}/d2_flat.png` });
 
-  // 桌面双栏：成对比较 —— 卡片顺序为 [卡1, 卡2, 卡3, 卡4]，
-  // 双栏下 卡1/卡2 同行、卡3/卡4 同行，因此应断言 top[0]===top[1] 且 top[2]===top[3]。
+  // 桌面双栏：5 张卡，前四张两两同行，第 5 张（AI 助手）单独一行。
+  // 断言 top[0]===top[1] 且 top[2]===top[3]；第 5 张不参与成对比较。
   const rowTop = await d.evaluate(() => {
     const vis = el => !!(el && el.offsetParent !== null);
     return [...document.querySelectorAll('.fi-card')].filter(vis).map(c => Math.round(c.getBoundingClientRect().top));
   });
-  const pairsOk = rowTop.length === 4 && rowTop[0] === rowTop[1] && rowTop[2] === rowTop[3];
+  const pairsOk = rowTop.length === 5 && rowTop[0] === rowTop[1] && rowTop[2] === rowTop[3];
   check('桌面双栏同行卡片顶部齐平', pairsOk, JSON.stringify(rowTop));
 
   await d.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

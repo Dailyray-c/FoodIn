@@ -800,6 +800,14 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="6" y1="10" x2="18" y2="10"/><line x1="10" y1="5" x2="10" y2="7"/><line x1="10" y1="13" x2="10" y2="17"/></svg>
           <span v-if="placeAlertCount > 0" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white fi-fs-11 rounded-full flex items-center justify-center">{{ placeAlertCount }}</span>
         </button>
+        <!-- v2.39.0：AI 助手入口（首页专属）。紫色与「名称清洗」同族，和橙色库存动作、青色位置区分开 -->
+        <button v-if="currentPage === 'home'" @click="openAiPanel" title="AI 找商品"
+          class="relative w-9 h-9 flex items-center justify-center rounded-full bg-violet-50 text-violet-600 border border-violet-200 active:scale-90 transition-all">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.7 4.6L18.3 9l-4.6 1.7L12 15.3l-1.7-4.6L5.7 9l4.6-1.4z"/>
+            <path d="M18.6 15.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+          </svg>
+        </button>
         <!-- v2.25.2：简洁模式下主页也保留云同步按钮（「我的」页仍不显示云同步设置板块）
              v2.34.11：按钮兼作**自动同步的状态指示**（15 秒防抖同步此前全静默，用户不知道数据有没有上云）。
                状态来自 cloudAutoHint：syncing 靛蓝转圈 / done 绿色 / error 红色；文字用右侧轻量气泡，
@@ -881,6 +889,11 @@
           <span v-if="hasActiveFilter" class="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full"></span>
         </button>
       </div>
+      <!-- v2.39.0：AI「只看这些」生效时的可关闭提示条 -->
+      <div v-if="aiMatchIds.length" class="flex items-center gap-2 mt-2">
+        <span class="fi-chip bg-violet-50 border-violet-200 text-violet-600">AI 筛选 · {{ aiMatchIds.length }} 件</span>
+        <button @click="clearAiMatchIds" class="fi-fs-11 text-gray-400 underline active:text-gray-700">清除</button>
+      </div>
     </div>
 
     <!-- 记录页：在库/入库/消耗/浪费 + 搜索/筛选 -->
@@ -924,8 +937,8 @@
         <!-- Empty state -->
         <div v-if="sortedProducts.length === 0" class="flex flex-col flex-1 items-center justify-center py-20 text-gray-400">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-          <p class="mt-3 text-sm">{{ searchQuery ? '未找到匹配的商品' : '暂无库存商品' }}</p>
-          <button v-if="!searchQuery" @click="currentPage = 'scan'" class="mt-3 text-sm text-gray-800 underline">去添加商品</button>
+          <p class="mt-3 text-sm">{{ searchQuery ? '未找到匹配的商品' : (aiMatchIds.length ? 'AI 筛选的商品已不在库存' : '暂无库存商品') }}</p>
+          <button v-if="!searchQuery && !aiMatchIds.length" @click="currentPage = 'scan'" class="mt-3 text-sm text-gray-800 underline">去添加商品</button>
         </div>
 
         <!-- Product cards -->
@@ -2618,6 +2631,49 @@
           </div>
         </div>
 
+        <!-- v2.39.0：AI 助手（DeepSeek）——密钥在代理服务端，前端只填代理地址 -->
+        <div class="fi-card">
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center flex-shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.7 4.6L18.3 9l-4.6 1.7L12 15.3l-1.7-4.6L5.7 9l4.6-1.4z"/>
+                  <path d="M18.6 15.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-700">AI 助手（DeepSeek）</div>
+                <div class="fi-hint">{{ aiStatusHint }}</div>
+              </div>
+            </div>
+            <toggle-setting :model-value="settings.aiEnabled" color="violet"
+              @update:model-value="v => setAiEnabled(v)" />
+          </div>
+          <div v-if="settings.aiEnabled" class="px-4 pb-3.5 space-y-2 border-t border-gray-50 pt-3">
+            <div>
+              <label class="fi-label">AI 代理地址</label>
+              <input v-model="settings.aiProxyUrl" type="url" placeholder="留空则复用百度云代理地址"
+                class="input input-sm" @change="saveData()">
+              <div class="fi-hint mt-1.5">DeepSeek 密钥只保存在代理服务端，不要填在这里。</div>
+            </div>
+            <div>
+              <label class="fi-label">发送给 AI 的库存信息</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer grid">
+                  <input type="radio" v-model="settings.aiDataScope" value="minimal" class="sr-only">
+                  <div :class="settings.aiDataScope === 'minimal' ? 'fi-seg-btn-sm h-full flex items-center justify-center border-violet-500 bg-violet-600 text-white' : 'fi-seg-btn-sm h-full flex items-center justify-center border-violet-200 bg-white text-violet-600'">仅名称/位置/到期</div>
+                </label>
+                <label class="cursor-pointer grid">
+                  <input type="radio" v-model="settings.aiDataScope" value="full" class="sr-only">
+                  <div :class="settings.aiDataScope === 'full' ? 'fi-seg-btn-sm h-full flex items-center justify-center border-violet-500 bg-violet-600 text-white' : 'fi-seg-btn-sm h-full flex items-center justify-center border-violet-200 bg-white text-violet-600'">含品牌/规格</div>
+                </label>
+              </div>
+              <div class="fi-hint mt-1.5">「仅名称」不含价格、备注、图片；「含品牌/规格」有助于区分同名商品。</div>
+            </div>
+            <button @click="saveAiSettings" class="w-full py-2 rounded-lg bg-violet-600 text-white text-xs font-medium active:bg-violet-700 transition-colors">保存并检测</button>
+          </div>
+        </div>
+
         <!-- v2.22.0：历史名称整理 dry-run 预览弹窗；v2.34.10：遮罩归入 .fi-modal（原手写 z-50，违反 §3.5「只有 z-40 / z-50 两档」）-->
         <transition name="modal">
           <div v-if="showCleanHistoryModal" class="fi-modal" @click.self="showCleanHistoryModal = false">
@@ -3355,7 +3411,7 @@
                       <div class="p-group-card">
                         <div class="p-row-item">
                           <div class="ic p-ic-indigo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
-                          <div><div class="tt">高级设置</div><div class="ss">4 项配置均未开启</div></div>
+                          <div><div class="tt">高级设置</div><div class="ss">5 项配置均未开启</div></div>
                           <div class="p-chev">›</div>
                         </div>
                       </div>
@@ -3453,6 +3509,207 @@
         <span class="text-xs font-medium leading-none">{{ page.label }}</span>
       </button>
     </nav>
+
+    <!-- ========== v2.39.0：AI 助手（找商品 / 菜谱） ========== -->
+    <transition name="modal">
+      <div v-if="showAiPanel" class="fixed inset-0 z-50 bg-gray-50 flex flex-col">
+        <div class="w-full max-w-2xl mx-auto bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between flex-shrink-0 safe-top">
+          <button @click="closeAiPanel" type="button" class="text-sm text-gray-500 active:text-gray-800">关闭</button>
+          <div class="text-sm font-semibold text-gray-800">AI 助手</div>
+          <button @click="resetAiPanel" type="button" class="text-sm text-gray-400 active:text-gray-700">清空</button>
+        </div>
+
+        <!-- 模式切换 -->
+        <div class="w-full max-w-2xl mx-auto px-4 pt-3 flex gap-2 flex-shrink-0">
+          <button @click="setAiMode('search')" type="button" class="fi-chip"
+            :class="aiMode === 'search' ? 'bg-violet-600 border-violet-600 text-white' : 'text-gray-600'">找商品</button>
+          <button @click="setAiMode('recipe')" type="button" class="fi-chip"
+            :class="aiMode === 'recipe' ? 'bg-violet-600 border-violet-600 text-white' : 'text-gray-600'">今天吃什么</button>
+        </div>
+
+        <div ref="aiScrollRef" class="w-full max-w-2xl mx-auto flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
+          <!-- ===== 找商品 ===== -->
+          <template v-if="aiMode === 'search'">
+            <div class="fi-card">
+              <div class="fi-card-pad space-y-2">
+                <textarea v-model="aiInput" rows="3" class="input resize-none"
+                  placeholder="比如：冰箱里快过期的奶、做汤用的、上次买的那个酱"
+                  @keydown.ctrl.enter.prevent="runAiSearch"></textarea>
+                <button @click="runAiSearch" type="button" :aria-disabled="aiLoading"
+                  class="w-full py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold active:bg-violet-700 transition-colors"
+                  :class="aiLoading ? 'opacity-60' : ''">
+                  {{ aiLoading ? '正在找…' : '帮我找' }}
+                </button>
+                <button v-if="aiVoiceSupported" @click="aiRecording ? stopAiRecording(false) : startAiRecording()" type="button"
+                  :aria-disabled="aiAsrBusy"
+                  class="fi-btn-2nd w-full border border-transparent flex items-center justify-center"
+                  :class="aiRecording ? 'bg-red-50 text-red-600 border-red-200' : (aiAsrBusy ? 'opacity-60' : '')">
+                  <span v-if="aiRecording" class="w-2 h-2 rounded-full bg-red-500 mr-1.5 flex-shrink-0"></span>
+                  <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1.5 flex-shrink-0">
+                    <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/>
+                  </svg>
+                  {{ aiRecording ? '停止并识别 ' + aiRecordSec + 's' : (aiAsrBusy ? '识别中…' : '语音输入') }}
+                </button>
+                <p class="fi-hint">只发送商品名称、分类、位置、数量和到期天数，不含价格与备注。</p>
+                <p v-if="aiVoiceSupported" class="fi-hint">语音最长 60 秒；识别后先回填到输入框，不会自动搜索。</p>
+              </div>
+            </div>
+
+            <div v-if="aiError" class="fi-card">
+              <div class="fi-card-pad-sm text-sm text-red-500 leading-relaxed">{{ aiError }}</div>
+            </div>
+
+            <template v-if="aiResults.length || aiAnswer">
+              <div class="flex items-start justify-between gap-2 px-1">
+                <div class="min-w-0">
+                  <div class="text-sm text-gray-700 leading-relaxed">{{ aiAnswer || '找到这些' }}</div>
+                  <div class="fi-hint mt-0.5">
+                    共 {{ aiResults.length }} 件<span v-if="aiConfidence === 'low'"> · 不太确定，供参考</span>
+                  </div>
+                </div>
+                <button v-if="aiResults.length" @click="applyAiMatchIds" type="button" class="fi-chip flex-shrink-0">只看这些</button>
+              </div>
+
+              <div v-for="item in aiResults" :key="item.id" class="fi-card">
+                <button @click="openAiResult(item)" type="button" class="w-full text-left fi-card-pad-sm active:bg-gray-50">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-gray-800 truncate">{{ item.name }}</div>
+                      <div class="fi-hint mt-1 truncate">
+                        <span v-if="item.location">{{ item.location }}</span>
+                        <span v-if="item.location && item.category"> · </span>
+                        <span v-if="item.category">{{ item.category }}</span>
+                        <span v-if="item.expiryText"> · {{ item.expiryText }}</span>
+                      </div>
+                    </div>
+                    <span class="fi-hint flex-shrink-0">剩 {{ item.quantity }} 件</span>
+                  </div>
+                  <div v-if="item.why" class="fi-fs-11 text-violet-600 mt-1.5">命中：{{ item.why }}</div>
+                </button>
+              </div>
+            </template>
+
+            <div v-else-if="!aiLoading && !aiError" class="flex flex-col items-center justify-center py-12 text-gray-400">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 3l1.7 4.6L18.3 9l-4.6 1.7L12 15.3l-1.7-4.6L5.7 9l4.6-1.4z"/>
+                <path d="M18.6 15.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+              </svg>
+              <p class="mt-3 text-sm">用一句话描述你要找的东西</p>
+              <p class="fi-hint mt-1.5 text-center">支持同义词、用途、位置和「快过期」这类说法</p>
+            </div>
+          </template>
+
+          <!-- ===== 菜谱 ===== -->
+          <template v-else>
+            <div v-if="aiPrefsOpen || !aiDishes.length" class="fi-card">
+              <div class="fi-card-pad space-y-3">
+                <div>
+                  <label class="fi-label">几人份</label>
+                  <div class="grid grid-cols-4 gap-2">
+                    <button v-for="n in [1,2,3,4]" :key="n" type="button" @click="aiServings = n"
+                      class="fi-seg-btn-sm"
+                      :class="aiServings === n ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-violet-200 text-violet-600'">{{ n }} 人</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="fi-label">最多用时</label>
+                  <div class="grid grid-cols-4 gap-2">
+                    <button v-for="opt in aiMinuteOptions" :key="opt.value" type="button" @click="aiMinutes = opt.value"
+                      class="fi-seg-btn-sm"
+                      :class="aiMinutes === opt.value ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-violet-200 text-violet-600'">{{ opt.label }}</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="fi-label">口味</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button v-for="t in aiTasteOptions" :key="t" type="button" @click="aiTaste = t"
+                      class="fi-seg-btn-sm"
+                      :class="aiTaste === t ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-violet-200 text-violet-600'">{{ t }}</button>
+                  </div>
+                </div>
+                <button @click="runAiRecipe(false)" type="button" :aria-disabled="aiLoading"
+                  class="w-full py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold active:bg-violet-700 transition-colors"
+                  :class="aiLoading ? 'opacity-60' : ''">
+                  {{ aiLoading ? '正在想…' : '推荐 3 道菜' }}
+                </button>
+                <p class="fi-hint">优先用掉临期食材；只读取库存，不会自动扣减。</p>
+              </div>
+            </div>
+            <div v-else class="fi-card">
+              <button @click="aiPrefsOpen = true" type="button" class="w-full fi-card-pad-sm flex items-center justify-between active:bg-gray-50">
+                <div class="text-sm text-gray-700">{{ aiServings }} 人份 · {{ aiMinutes ? aiMinutes + ' 分钟内' : '时间不限' }} · {{ aiTaste }}</div>
+                <span class="fi-fs-11 text-violet-600 flex-shrink-0">调整</span>
+              </button>
+            </div>
+
+            <div v-if="aiError" class="fi-card">
+              <div class="fi-card-pad-sm text-sm text-red-500 leading-relaxed">{{ aiError }}</div>
+            </div>
+
+            <template v-if="aiDishes.length">
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="text-sm text-gray-700">给你配了 {{ aiDishes.length }} 道菜</div>
+                <div class="fi-hint">{{ aiRecipeCached ? '来自缓存' : '刚刚生成' }}</div>
+              </div>
+
+              <div v-for="(dish, di) in aiDishes" :key="dish.name + '-' + di" class="fi-card">
+                <div class="fi-card-pad-sm">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-gray-800">{{ dish.name }}</div>
+                      <div class="fi-hint mt-1">{{ dish.minutes }} 分钟 · {{ dish.serves }} 人份<span v-if="dish.why"> · {{ dish.why }}</span></div>
+                    </div>
+                    <span v-if="dish.expiringCount" class="fi-chip-sm bg-amber-50 border-amber-200 text-amber-600 flex-shrink-0">用掉 {{ dish.expiringCount }} 件临期</span>
+                  </div>
+
+                  <div v-if="dish.uses.length" class="mt-2 space-y-1">
+                    <div v-for="(u, ui) in dish.uses" :key="u.id + '-' + ui" class="text-xs text-gray-600 flex items-center justify-between gap-2">
+                      <span class="truncate">{{ u.name }}</span>
+                      <span class="text-gray-400 flex-shrink-0">{{ u.amount }}</span>
+                    </div>
+                  </div>
+
+                  <div v-if="dish.missingText" class="mt-2 text-xs text-gray-400 leading-relaxed">
+                    需另买：{{ dish.missingText }}
+                  </div>
+
+                  <button @click="toggleDishSteps(dish.name)" type="button" class="mt-2 fi-fs-11 text-violet-600 active:opacity-70">
+                    {{ aiExpandedDish === dish.name ? '收起做法' : '看做法' }}
+                  </button>
+                  <ol v-if="aiExpandedDish === dish.name && dish.steps.length" class="mt-1.5 space-y-1 text-xs text-gray-600 leading-relaxed list-decimal pl-4">
+                    <li v-for="(step, i) in dish.steps" :key="i">{{ step }}</li>
+                  </ol>
+                </div>
+              </div>
+
+              <button @click="runAiRecipe(true)" type="button" :aria-disabled="aiLoading"
+                class="fi-btn-2nd w-full" :class="aiLoading ? 'opacity-60' : ''">换一批</button>
+
+              <div v-if="aiShoppingList.length" class="fi-card">
+                <div class="fi-card-pad-sm">
+                  <div class="text-sm text-gray-700">顺手要买</div>
+                  <div class="mt-1.5 space-y-1">
+                    <div v-for="(s, i) in aiShoppingList" :key="i" class="text-xs text-gray-600 flex items-center justify-between gap-2">
+                      <span>{{ s.name }}</span><span class="text-gray-400">{{ s.amount }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p v-if="aiRecipeNote" class="fi-hint px-1">{{ aiRecipeNote }}</p>
+            </template>
+
+            <div v-else-if="!aiLoading && !aiError" class="flex flex-col items-center justify-center py-12 text-gray-400">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 3v7a3 3 0 0 0 6 0V3"/><path d="M7 3v18"/><path d="M17 3c-1.5 2-2 4-2 6 0 2 1 3 3 3v9"/>
+              </svg>
+              <p class="mt-3 text-sm">按现有食材配三道菜</p>
+              <p class="fi-hint mt-1.5 text-center">会优先用掉临期食材，只读取库存</p>
+            </div>
+          </template>
+        </div>
+      </div>
+    </transition>
 
     <!-- ===== Modals ===== -->
 
@@ -4382,8 +4639,9 @@ const app = createApp({
     const products = ref([]);
     const records = ref([]);
     const barcodeCache = ref({});  // { barcode: { name, shelfLife, category, updatedAt } } — 离线条码库+保质期记忆
-    const CURRENT_VERSION = '2.38.1';   // v2.38.1：代理地址支持带 query 的链接（如 WorkBuddy 发布链接 ?sharecode=xxx），改为 URL 对象拼接路径、保留 search；v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
-    const settings = reactive({ version: CURRENT_VERSION, expiringDays: 7, cloudApiKey: '', cloudBinId: '', cloudSyncEnabled: false, cloudLastSync: '', localModified: '', barcodeApiKey: '', barcodeLookupEnabled: false, ocrEngine: 'paddle', ocrEnabled: true, baiduApiKey: '', baiduSecretKey: '', ocrProxyUrl: '', categories: ['粮油米面', '调味品', '零食饮料', '生鲜果蔬', '冷冻食品', '乳品蛋类', '其他'], autoSaveInterval: 0, ocrGroupMode: true, ocrImageEnhance: true, nameCleanEnabled: true, nameCleanCase: 'smart', nameCleanMarketing: true, nameCleanCustom: '', nameCleanWhitelist: '', places: [], builtinCategories: ['剩菜剩饭'], leftoverDefaultDays: 3, simpleMode: false, fontScale: 'normal', tourDone: false });   // v2.28.4：+tourDone 首次实景导览是否已完成（仅本机，同 simpleMode 不进云同步 schema——否则云端旧快照会把「已完成」覆盖回来）；v2.25.0：+simpleMode 简洁模式（大字号 + 精简功能，默认关）+fontScale 字号档位（normal 标准 / large 大 / xlarge 超大，独立于简洁模式，切换即时生效、跨设备同步，默认 large 即大字号）；v2.21.16：+ocrGroupMode 批量 OCR 智能分组开关（持久化，默认 true，首次加载迁移）+ocrImageEnhance 识别前图像增强开关（灰度+OTSU 二值化，Tesseract 路径生效，默认 true）；v2.22.0：+nameClean* 名称清洗规则库（默认开：去营销词 / 大小写 smart / 全半角）；v2.22.2：+ocrEnabled 文字识别总开关（默认 true；关闭后所有 OCR 入口按钮变灰并提示）
+    // v2.39.0：接入 DeepSeek AI（模糊找商品 / 菜谱 / 语音），首页顶栏 ✦ 入口；SW v127
+    const CURRENT_VERSION = '2.39.0';   // v2.38.1：代理地址支持带 query 的链接（如 WorkBuddy 发布链接 ?sharecode=xxx），改为 URL 对象拼接路径、保留 search；v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
+    const settings = reactive({ version: CURRENT_VERSION, expiringDays: 7, cloudApiKey: '', cloudBinId: '', cloudSyncEnabled: false, cloudLastSync: '', localModified: '', barcodeApiKey: '', barcodeLookupEnabled: false, ocrEngine: 'paddle', ocrEnabled: true, baiduApiKey: '', baiduSecretKey: '', ocrProxyUrl: '', categories: ['粮油米面', '调味品', '零食饮料', '生鲜果蔬', '冷冻食品', '乳品蛋类', '其他'], autoSaveInterval: 0, ocrGroupMode: true, ocrImageEnhance: true, nameCleanEnabled: true, nameCleanCase: 'smart', nameCleanMarketing: true, nameCleanCustom: '', nameCleanWhitelist: '', places: [], builtinCategories: ['剩菜剩饭'], leftoverDefaultDays: 3, simpleMode: false, fontScale: 'normal', tourDone: false, aiEnabled: false, aiProxyUrl: '', aiDataScope: 'minimal' });   // v2.28.4：+tourDone 首次实景导览是否已完成（仅本机，同 simpleMode 不进云同步 schema——否则云端旧快照会把「已完成」覆盖回来）；v2.25.0：+simpleMode 简洁模式（大字号 + 精简功能，默认关）+fontScale 字号档位（normal 标准 / large 大 / xlarge 超大，独立于简洁模式，切换即时生效、跨设备同步，默认 large 即大字号）；v2.21.16：+ocrGroupMode 批量 OCR 智能分组开关（持久化，默认 true，首次加载迁移）+ocrImageEnhance 识别前图像增强开关（灰度+OTSU 二值化，Tesseract 路径生效，默认 true）；v2.22.0：+nameClean* 名称清洗规则库（默认开：去营销词 / 大小写 smart / 全半角）；v2.22.2：+ocrEnabled 文字识别总开关（默认 true；关闭后所有 OCR 入口按钮变灰并提示）
 
     // v2.26.0：location/category 统一「数组 ↔ 字符串」转换（商品模型落库为逗号字符串，表单态为数组）
     // 历史上 split/join 散落在 5+ 处、正则还不一致（[,，、]\s* 与 [,，、\s]+ 两套），这里收敛为唯一入口。
@@ -4510,7 +4768,11 @@ const app = createApp({
       //   否则 settingApplyOk 会判空失败，导致「代理地址一旦被清空就再也同步不出去/拉不回来」。
       //   ⚠️ baiduApiKey/baiduSecretKey 刻意不进 schema：密钥只在代理服务端，绝不随设置上云。
       { key: 'ocrEngine',           type: 'string', default: 'paddle', mode: 'localFirst', values: ['paddle', 'baidu', 'tesseract'] },
-      { key: 'ocrProxyUrl',         type: 'string', default: '', allowEmpty: true }
+      { key: 'ocrProxyUrl',         type: 'string', default: '', allowEmpty: true },
+      // v2.39.0：AI 助手设置跨设备同步；DeepSeek 密钥仍只在代理，不进 schema。
+      { key: 'aiEnabled',           type: 'bool',   default: false },
+      { key: 'aiProxyUrl',          type: 'string', default: '', allowEmpty: true },
+      { key: 'aiDataScope',         type: 'string', default: 'minimal', values: ['minimal', 'full'] }
     ];
     function settingTypeOk(f, v) {
       if (v == null) return false;
@@ -4532,6 +4794,37 @@ const app = createApp({
     }
 
     const searchQuery = ref('');
+    // v2.39.0：AI 助手状态（瞬时，不落盘；aiMatchIds 只影响首页列表）
+    const showAiPanel = ref(false);
+    const aiInput = ref('');
+    const aiLoading = ref(false);
+    const aiAnswer = ref('');
+    const aiConfidence = ref('');
+    const aiResults = ref([]);
+    const aiError = ref('');
+    const aiMatchIds = ref([]);
+    const aiRequestSeq = ref(0);
+    // v2.39.0：菜谱模式状态（偏好 + 结果 + 缓存标记）
+    const aiMode = ref('search');
+    const aiServings = ref(2);
+    const aiMinutes = ref(30);
+    const aiTaste = ref('随便');
+    const aiDishes = ref([]);
+    const aiShoppingList = ref([]);
+    const aiRecipeNote = ref('');
+    const aiRecipeCached = ref(false);
+    const aiExpandedDish = ref('');
+    const aiPrefsOpen = ref(true);
+    const aiScrollRef = ref(null);
+    // v2.39.0：语音输入状态（录音 / 计时 / 识别中）
+    const aiRecording = ref(false);
+    const aiRecordSec = ref(0);
+    const aiAsrBusy = ref(false);
+    let aiRecorder = null;
+    let aiRecordStream = null;
+    let aiRecordChunks = [];
+    let aiRecordTimer = null;
+    let aiRecordCancel = false;
     const homeCategory = ref([]);      // 分类筛选（多选）；空数组=全部
     const homeLocation = ref([]);      // 储存位置筛选（多选）；空数组=全部
     const sortBy = ref('expiry');      // 排序方式: expiry|name|stockIn|qty
@@ -5431,6 +5724,18 @@ const app = createApp({
     const changelog = [
       // 近期版本：保留完整条目
       {
+        version: "2.39.0",
+        date: "2026-12-07",
+        items: [
+          "新增 **AI 助手**：首页顶栏的 ✦ 按钮打开，支持「找商品」「今天吃什么」两种模式；设置入口在「设置 → 高级设置 → AI 助手（DeepSeek）」",
+          "**模糊找商品**：直接用口语描述（「冰箱里快过期的奶」「做汤用的」「上次买的那个酱」），AI 只会在你的库存里挑，不会编造商品；结果可一键「只看这些」回到首页筛选，也可点单条定位",
+          "**菜谱推荐**：按人数、最多用时、口味推荐 3 道菜，优先用掉临期食材；每道菜给出库存内用料、需另买配料和 3–6 步做法，支持「换一批」；**只读库存，不自动扣减**",
+          "**语音输入**：在「找商品」里点「语音输入」说一句话，最长 60 秒，识别结果先回填输入框、不自动搜索；录音只在点「停止并识别」后上传",
+          "AI 请求经你的代理服务转发，DeepSeek 密钥只保存在代理服务端；默认只发送商品名称、分类、位置、数量和到期天数，不含价格、备注、条码和图片",
+          "代理新增 `/ai/chat` 与 `/ai/asr` 两个接口；菜谱结果在本机缓存 6 小时，库存或偏好变化会自动失效；SW 缓存 v126 → v127"
+        ]
+      },
+      {
         version: "2.38.1",
         date: "2026-11-30",
         items: [
@@ -5727,6 +6032,11 @@ const app = createApp({
 
     const filteredProducts = computed(() => {
       let result = products.value;
+      // v2.39.0：AI「只看这些」——先按 id 集合收窄，再走原有搜索 / 日期筛选
+      if (aiMatchIds.value.length) {
+        const set = new Set(aiMatchIds.value);
+        result = result.filter(p => set.has(p.id));
+      }
       // v2.18.2：搜索通配符——全字段匹配 + 分类/位置/空值/状态 token（状态 &正常/&临期/&过期 由 matchesProduct 处理）
       if (searchQuery.value) {
         const parsed = parseSearchQuery(searchQuery.value);
@@ -5744,6 +6054,7 @@ const app = createApp({
     // 主页筛选按钮的"生效中"提示：任一非默认筛选/排序条件命中即亮橙点
     // v2.20.6：状态筛选（&token）并入 searchQuery，统一在 parseSearchQuery.statuses 中判断
     const hasActiveFilter = computed(() => {
+      if (aiMatchIds.value.length) return true;
       if (searchQuery.value) {
         const pq = parseSearchQuery(searchQuery.value);
         if (pq.text.length + pq.cats.length + pq.locs.length + pq.empties.length + pq.statuses.length > 0) return true;
@@ -5757,6 +6068,730 @@ const app = createApp({
       homeDateStart.value = '';
       homeDateEnd.value = '';
       searchQuery.value = '';   // v2.18.2：清空搜索框（含 &状态 / #待设置 等 token）
+      aiMatchIds.value = [];    // v2.39.0：同时清掉 AI 筛选
+    }
+
+    // ===== v2.39.0：AI 助手（DeepSeek）=====
+    // 密钥只在代理服务端；这里只负责拼请求、校验模型返回、必要时本地降级。
+    function aiBaseUrl() {
+      return String(settings.aiProxyUrl || settings.ocrProxyUrl || '').trim().replace(/\/+$/, '');
+    }
+
+    const aiStatusHint = computed(() => {
+      if (!settings.aiEnabled) return '已关闭';
+      if (!aiBaseUrl()) return '未配置代理地址';
+      return settings.aiDataScope === 'full'
+        ? '已就绪 · 发送名称/位置/到期 + 品牌规格'
+        : '已就绪 · 只发送名称/位置/到期';
+    });
+
+    // 录音需要 https（或 localhost）+ MediaRecorder；不满足时直接隐藏麦克风按钮
+    const aiVoiceSupported = computed(() => {
+      if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+      if (window.isSecureContext === false) return false;
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    });
+
+    function aiExpiryText(p) {
+      if (!p || !p.expiryDate) return '无到期日';
+      return getExpiryStatus(p.expiryDate).label;
+    }
+
+    // 目录只带必要字段：id / 名称 / 分类 / 位置 / 数量 / 距到期天数。
+    // full 才带品牌、规格、净含量 —— 价格、备注、条码、图片永不发送。
+    function buildAiCatalog(scope) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const list = products.value.length <= 300
+        ? products.value
+        : [...products.value]
+            .sort((a, b) => String(a.expiryDate || '9999-12-31').localeCompare(String(b.expiryDate || '9999-12-31')))
+            .slice(0, 300);
+      return list.map(p => {
+        let d = null;
+        if (p.expiryDate) {
+          d = Math.round((new Date(p.expiryDate + 'T00:00:00') - today) / 86400000);
+        }
+        const row = {
+          id: p.id,
+          n: p.name,
+          c: p.category || '',
+          l: p.location || '',
+          q: p.quantity || 0,
+          d
+        };
+        if (scope === 'full') {
+          if (p.brand) row.b = p.brand;
+          if (p.spec) row.s = p.spec;
+          if (p.netContent) row.w = p.netContent;
+        }
+        return row;
+      });
+    }
+
+    function buildAiSearchPrompt(query) {
+      const days = Number(settings.expiringDays) || 7;
+      const system = '你是 FoodIn 家庭库存检索助手。今天是 ' + getTodayStr() + '，临期阈值 ' + days + ' 天。\n\n'
+        + '用户会用模糊、口语化的描述找商品：同义词、错别字、用途、状态、位置、时间都可能出现。\n'
+        + '你只能从「库存目录」里选择商品，绝不能编造 id。\n\n'
+        + '只输出 json，不要 markdown、不要前后缀，格式：\n'
+        + '{\n'
+        + '  "ids": [{"id": "目录中的 id", "why": "不超过 12 字的命中理由"}],\n'
+        + '  "tokens": "可选：现有搜索语法，如 @冰箱 &临期 #乳品蛋类",\n'
+        + '  "answer": "一句话说明筛选条件，不超过 30 字",\n'
+        + '  "confidence": "high" 或 "low"\n'
+        + '}\n\n'
+        + '规则：\n'
+        + '1. 最多 20 个 id，按相关度降序；没有匹配就返回空数组。\n'
+        + '2. 同义词/品类要展开：「奶」→ 牛奶/酸奶/奶酪；「做汤的」→ 紫菜/鸡蛋/豆腐/番茄。\n'
+        + '3. 「快过期/要坏了」= 剩余天数 0..' + days + '；「已经过期」= 剩余天数 < 0。\n'
+        + '4. tokens 只在能用现有语法精确表达时给出，不确定就留空字符串。\n'
+        + '5. 不要输出目录之外的任何商品名。';
+      const user = '库存目录（json 数组；id=商品id，n=名称，c=分类，l=位置，q=数量，d=距到期天数）：\n'
+        + JSON.stringify(buildAiCatalog(settings.aiDataScope))
+        + '\n\n查询：' + query;
+      return [{ role: 'system', content: system }, { role: 'user', content: user }];
+    }
+
+    async function aiChat(messages, opts = {}) {
+      const base = aiBaseUrl();
+      if (!base) throw new Error('未配置 AI 代理地址');
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), opts.timeout || 30000);
+      try {
+        const resp = await fetch(buildProxyUrl(base, '/ai/chat'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages,
+            max_tokens: opts.maxTokens || 1200,
+            json: opts.json !== false,
+            thinking: false
+          }),
+          signal: ctl.signal
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+        return data.content || '';
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('AI 响应超时');
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function aiJson(messages, opts = {}) {
+      for (let i = 0; i < 2; i++) {
+        const text = await aiChat(messages, opts);
+        if (!text || !text.trim()) continue;   // JSON 模式可能返回纯空格
+        try { return JSON.parse(text); } catch (e) { /* 重试一次 */ }
+      }
+      throw new Error('AI 返回内容无法解析');
+    }
+
+    // 无 AI / AI 失败时的本地降级：字符二元组 + 子串，够用且零依赖
+    function localFuzzyMatch(query, list, limit = 20) {
+      const q = String(query || '').toLowerCase().trim();
+      if (!q) return [];
+      const bigrams = s => {
+        const out = new Set();
+        for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2));
+        return out;
+      };
+      const qb = bigrams(q);
+      return list.map(p => {
+        const hay = [p.name, p.brand, p.spec, p.category, p.location].filter(Boolean).join(' ').toLowerCase();
+        let score = hay.includes(q) ? 100 : 0;
+        const hb = bigrams(hay);
+        for (const g of qb) if (hb.has(g)) score += 3;
+        return { p, score };
+      }).filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map(x => x.p);
+    }
+
+    function aiItemFromProduct(p, why) {
+      return {
+        id: p.id,
+        name: p.name,
+        location: p.location || '',
+        category: p.category || '',
+        quantity: p.quantity || 0,
+        expiryText: aiExpiryText(p),
+        why: String(why || '').slice(0, 40)
+      };
+    }
+
+    function openAiPanel() {
+      if (!settings.aiEnabled) {
+        showTip({
+          title: 'AI 助手还没开启',
+          body: '开启后可以用一句话找商品，后面还会支持按现有食材推荐菜谱。',
+          points: [{ main: '开启方式', desc: '设置 → 高级设置 → AI 助手' }],
+          action: { label: '去开启', run: openAdvancedSettings }
+        });
+        return;
+      }
+      if (!aiBaseUrl()) {
+        showTip({
+          title: '还差一步：代理地址',
+          body: 'AI 请求要经过你的代理服务，DeepSeek 密钥只保存在代理里。',
+          points: [{ main: '填写位置', desc: '设置 → 高级设置 → AI 代理地址' }],
+          action: { label: '去填写', run: openAdvancedSettings }
+        });
+        return;
+      }
+      showAiPanel.value = true;
+      if (!aiInput.value && searchQuery.value) aiInput.value = searchQuery.value;
+    }
+
+    function closeAiPanel() {
+      if (aiRecording.value) stopAiRecording(true);
+      aiRequestSeq.value++;   // 让在途请求的结果失效
+      showAiPanel.value = false;
+      aiLoading.value = false;
+    }
+
+    function resetAiPanel() {
+      if (aiRecording.value) stopAiRecording(true);
+      aiRequestSeq.value++;
+      aiInput.value = '';
+      aiAnswer.value = '';
+      aiConfidence.value = '';
+      aiResults.value = [];
+      aiDishes.value = [];
+      aiShoppingList.value = [];
+      aiRecipeNote.value = '';
+      aiRecipeCached.value = false;
+      aiExpandedDish.value = '';
+      aiPrefsOpen.value = true;
+      aiError.value = '';
+      aiLoading.value = false;
+    }
+
+    async function runAiSearch() {
+      if (aiLoading.value) return;
+      if (aiRecording.value) { toastGuide('先停止录音'); return; }
+      const q = String(aiInput.value || '').trim();
+      if (!q) { toastGuide('先描述你要找的商品'); return; }
+      if (!settings.aiEnabled || !aiBaseUrl()) { openAiPanel(); return; }
+      if (!products.value.length) {
+        showTip({
+          title: '库存还是空的',
+          body: '先录入商品，AI 才能帮你在库存里找。',
+          action: { label: '去录入', run: () => { closeAiPanel(); currentPage.value = 'scan'; } }
+        });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showTip({ title: '当前没有网络', body: 'AI 找商品需要联网；离线时可以用首页的普通搜索。' });
+        return;
+      }
+
+      const seq = ++aiRequestSeq.value;
+      aiLoading.value = true;
+      aiError.value = '';
+      aiAnswer.value = '';
+      aiConfidence.value = '';
+      aiResults.value = [];
+      try {
+        const data = await aiJson(buildAiSearchPrompt(q), { maxTokens: 1200, timeout: 30000 });
+        if (seq !== aiRequestSeq.value) return;
+        const list = Array.isArray(data && data.ids) ? data.ids : [];
+        const byId = new Map(products.value.map(p => [p.id, p]));
+        const seen = new Set();
+        const out = [];
+        for (const it of list) {
+          // 模型偶尔会把 ids 写成 ["p1","p2"]，两种形状都兼容
+          const id = typeof it === 'string' ? it : (it && (it.id || it.productId));
+          const why = typeof it === 'string' ? '' : (it && it.why);
+          if (!id || seen.has(id) || !byId.has(id)) continue;   // 模型编造的 id 一律丢弃
+          seen.add(id);
+          out.push(aiItemFromProduct(byId.get(id), why));
+          if (out.length >= 20) break;
+        }
+        aiAnswer.value = String((data && data.answer) || '').slice(0, 60);
+        aiConfidence.value = (data && data.confidence) === 'low' ? 'low' : 'high';
+        aiResults.value = out;
+
+        if (!out.length) {
+          const local = localFuzzyMatch(q, products.value, 20).map(p => aiItemFromProduct(p, '本地模糊匹配'));
+          aiResults.value = local;
+          if (local.length) aiAnswer.value = 'AI 没给出结果，以下是本地模糊匹配';
+          else aiError.value = '没找到匹配的商品，换个说法试试。';
+        }
+      } catch (e) {
+        if (seq !== aiRequestSeq.value) return;
+        const msg = String((e && e.message) || '未知错误');
+        const local = localFuzzyMatch(q, products.value, 20).map(p => aiItemFromProduct(p, '本地模糊匹配'));
+        aiResults.value = local;
+        if (local.length) {
+          aiAnswer.value = 'AI 暂时不可用，以下是本地模糊匹配';
+          aiError.value = '';
+        } else {
+          aiError.value = 'AI 请求失败：' + msg;
+        }
+      } finally {
+        if (seq === aiRequestSeq.value) aiLoading.value = false;
+      }
+    }
+
+    function applyAiMatchIds() {
+      const ids = aiResults.value.map(r => r.id).filter(Boolean);
+      if (!ids.length) return;
+      aiMatchIds.value = ids;
+      searchQuery.value = '';
+      homeDateStart.value = '';
+      homeDateEnd.value = '';
+      closeAiPanel();
+      currentPage.value = 'home';
+      showToast('已筛选 ' + ids.length + ' 件');
+    }
+
+    function openAiResult(item) {
+      if (!item || !item.id) return;
+      aiMatchIds.value = [item.id];
+      searchQuery.value = '';
+      homeDateStart.value = '';
+      homeDateEnd.value = '';
+      closeAiPanel();
+      currentPage.value = 'home';
+    }
+
+    function clearAiMatchIds() {
+      aiMatchIds.value = [];
+    }
+
+    function setAiEnabled(v) {
+      settings.aiEnabled = v;
+      saveData();
+      if (v) {
+        showTip({
+          title: '已开启 AI 助手',
+          body: 'AI 找商品会把商品名称、分类、位置、数量和到期天数发送给 DeepSeek；不含价格、备注和图片。',
+          points: [{ main: '密钥安全', desc: 'DeepSeek 密钥只保存在代理服务端' }],
+          primary: '知道了'
+        });
+      } else {
+        showToast('已关闭 AI 助手');
+      }
+    }
+
+    async function saveAiSettings() {
+      saveData();
+      const base = aiBaseUrl();
+      if (!base) {
+        showTip({ title: '还没填代理地址', body: 'AI 请求需要经过代理服务，请先填写地址。' });
+        return;
+      }
+      try {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 8000);
+        let resp;
+        try {
+          resp = await fetch(buildProxyUrl(base, '/health'), { signal: ctl.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ai) {
+          toastDone('连接 AI 代理');
+        } else if (resp.ok && data.ok) {
+          showTip({
+            title: '代理通了，但没配 AI 密钥',
+            body: '在代理服务端设置 DEEPSEEK_API_KEY 后重启代理，再点一次「保存并检测」。'
+          });
+        } else {
+          showTip({ title: '连接代理失败', body: '检查地址是否正确、代理服务是否已启动。' });
+        }
+      } catch (e) {
+        showTip({ title: '连接代理失败', body: '检查地址是否正确、代理服务是否已启动。' });
+      }
+    }
+
+    // ===== v2.39.0：语音输入 =====
+    // 浏览器 MediaRecorder 默认输出 webm/mp4，DeepSeek ASR 只收 16-bit PCM WAV / Ogg Opus，
+    // 所以必须先 decodeAudioData → 混单声道 → 重采样 16k → 编码 WAV，再走代理 /ai/asr。
+    const AI_RECORD_MAX_SEC = 60;
+    const AI_MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
+
+    function aiPickRecordMime() {
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+      return AI_MIME_CANDIDATES.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    }
+
+    function clearAiRecordTimer() {
+      if (aiRecordTimer) { clearInterval(aiRecordTimer); aiRecordTimer = null; }
+    }
+
+    function stopAiRecordTracks() {
+      if (aiRecordStream) {
+        aiRecordStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* ignore */ } });
+        aiRecordStream = null;
+      }
+    }
+
+    async function startAiRecording() {
+      if (aiRecording.value || aiAsrBusy.value) return;
+      if (!aiVoiceSupported.value) {
+        showTip({ title: '当前环境不支持录音', body: '请用系统浏览器（Chrome / Edge / Safari）打开，并确认是 https 或 localhost。' });
+        return;
+      }
+      if (!settings.aiEnabled || !aiBaseUrl()) { openAiPanel(); return; }
+
+      try {
+        aiRecordStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+        });
+      } catch (e) {
+        const name = e && e.name;
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          showTip({
+            title: '需要麦克风权限',
+            body: '在浏览器地址栏的权限设置里允许麦克风，再点一次语音输入。',
+            points: [{ main: '手机', desc: '设置 → 浏览器 → 麦克风 → 允许' }]
+          });
+        } else if (name === 'NotFoundError') {
+          showTip({ title: '没有找到麦克风', body: '检查设备是否连接了麦克风。' });
+        } else {
+          showTip({ title: '无法开始录音', body: String((e && e.message) || '未知错误') });
+        }
+        stopAiRecordTracks();
+        return;
+      }
+
+      const mime = aiPickRecordMime();
+      try {
+        aiRecorder = mime ? new MediaRecorder(aiRecordStream, { mimeType: mime }) : new MediaRecorder(aiRecordStream);
+      } catch (e) {
+        showTip({ title: '无法开始录音', body: '当前浏览器不支持可用的录音格式。' });
+        stopAiRecordTracks();
+        return;
+      }
+
+      aiRecordChunks = [];
+      aiRecordSec.value = 0;
+      aiRecordCancel = false;
+      aiRecording.value = true;
+      aiRecorder.ondataavailable = e => { if (e.data && e.data.size) aiRecordChunks.push(e.data); };
+      aiRecorder.onstop = () => { finishAiRecording(); };
+      aiRecorder.start();
+      clearAiRecordTimer();
+      aiRecordTimer = setInterval(() => {
+        aiRecordSec.value += 1;
+        if (aiRecordSec.value >= AI_RECORD_MAX_SEC) stopAiRecording(false);
+      }, 1000);
+    }
+
+    function stopAiRecording(cancel) {
+      aiRecordCancel = !!cancel;
+      clearAiRecordTimer();
+      if (aiRecorder && aiRecorder.state !== 'inactive') {
+        try { aiRecorder.stop(); } catch (e) { /* 已停止 */ }
+      } else {
+        aiRecording.value = false;
+        stopAiRecordTracks();
+      }
+    }
+
+    async function finishAiRecording() {
+      aiRecording.value = false;
+      clearAiRecordTimer();
+      const cancel = aiRecordCancel;
+      aiRecordCancel = false;
+      const chunks = aiRecordChunks;
+      aiRecordChunks = [];
+      const mime = (aiRecorder && aiRecorder.mimeType) || 'audio/webm';
+      aiRecorder = null;
+      stopAiRecordTracks();
+      if (cancel || !chunks.length) return;
+
+      const blob = new Blob(chunks, { type: mime });
+      if (blob.size < 1000) {
+        showTip({ title: '录音太短', body: '点一下开始，说一句话，再点停止。' });
+        return;
+      }
+
+      aiAsrBusy.value = true;
+      try {
+        const wav = await blobToWav16k(blob);
+        const text = await uploadAiAsr(wav);
+        if (!text) {
+          showTip({ title: '没听清', body: '换个安静一点的环境，再说一次。' });
+          return;
+        }
+        if (!showAiPanel.value) return;
+        const cur = String(aiInput.value || '').trim();
+        aiInput.value = cur ? (cur + ' ' + text) : text;
+      } catch (e) {
+        showTip({ title: '语音识别失败', body: String((e && e.message) || '未知错误') });
+      } finally {
+        aiAsrBusy.value = false;
+      }
+    }
+
+    async function blobToWav16k(blob) {
+      const arr = await blob.arrayBuffer();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw new Error('浏览器不支持音频解码');
+      let ctx;
+      try { ctx = new Ctx({ sampleRate: 16000 }); } catch (e) { ctx = new Ctx(); }
+      let audio;
+      try {
+        audio = await ctx.decodeAudioData(arr.slice(0));   // decode 会 detach，必须 slice
+      } finally {
+        try { ctx.close(); } catch (e) { /* ignore */ }
+      }
+
+      const ch = audio.numberOfChannels;
+      const len = audio.length;
+      const mono = new Float32Array(len);
+      for (let c = 0; c < ch; c++) {
+        const data = audio.getChannelData(c);
+        for (let i = 0; i < len; i++) mono[i] += data[i] / ch;
+      }
+
+      const target = 16000;
+      const ratio = audio.sampleRate / target;
+      const outLen = Math.max(1, Math.floor(len / ratio));
+      const pcm = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const src = i * ratio;
+        const i0 = Math.floor(src);
+        const i1 = Math.min(i0 + 1, len - 1);
+        const f = src - i0;
+        const s = mono[i0] * (1 - f) + mono[i1] * f;
+        pcm[i] = Math.max(-1, Math.min(1, s)) * 0x7fff;
+      }
+      return encodeWav16(pcm, target);
+    }
+
+    function encodeWav16(pcm, sampleRate) {
+      const buf = new ArrayBuffer(44 + pcm.length * 2);
+      const v = new DataView(buf);
+      const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE');
+      w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      w(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+      let o = 44;
+      for (let i = 0; i < pcm.length; i++, o += 2) v.setInt16(o, pcm[i], true);
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    async function uploadAiAsr(wavBlob) {
+      const base = aiBaseUrl();
+      if (!base) throw new Error('未配置 AI 代理地址');
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 60000);
+      try {
+        const fd = new FormData();
+        fd.append('file', wavBlob, 'speech.wav');
+        const resp = await fetch(buildProxyUrl(base, '/ai/asr'), { method: 'POST', body: fd, signal: ctl.signal });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+        return String(data.text || '').trim();
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('识别超时');
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ===== v2.39.0：菜谱推荐 =====
+    // 只读取库存、不自动扣减；结果按「库存哈希 + 偏好」缓存 6 小时，避免重复烧 token。
+    const AI_RECIPE_CACHE_KEY = 'food_inventory_ai_recipe_cache';
+    const AI_RECIPE_TTL = 6 * 3600 * 1000;
+    const aiMinuteOptions = [
+      { value: 15, label: '15 分钟' },
+      { value: 30, label: '30 分钟' },
+      { value: 45, label: '45 分钟' },
+      { value: 0, label: '不限' }
+    ];
+    const aiTasteOptions = ['清淡', '下饭', '随便'];
+
+    function setAiMode(mode) {
+      if (aiRecording.value) stopAiRecording(true);
+      aiMode.value = mode === 'recipe' ? 'recipe' : 'search';
+      aiError.value = '';
+      nextTick(() => { if (aiScrollRef.value) aiScrollRef.value.scrollTop = 0; });
+    }
+
+    function toggleDishSteps(name) {
+      aiExpandedDish.value = aiExpandedDish.value === name ? '' : name;
+    }
+
+    function aiInventoryHash() {
+      const raw = products.value
+        .map(p => [p.id, p.name, p.location || '', p.category || '', p.quantity || 0, p.expiryDate || ''].join(':'))
+        .sort()
+        .join('|');
+      return fnv1a32(raw, 0x811c9dc5).toString(36);
+    }
+
+    function aiRecipeCacheKey(exclude) {
+      return [
+        'v1',
+        aiInventoryHash(),
+        aiServings.value,
+        aiMinutes.value,
+        aiTaste.value,
+        Number(settings.expiringDays) || 7,
+        settings.aiDataScope,
+        (exclude || []).join(',')
+      ].join('|');
+    }
+
+    function readAiRecipeCache(key) {
+      try {
+        const all = JSON.parse(localStorage.getItem(AI_RECIPE_CACHE_KEY) || '{}');
+        const hit = all[key];
+        if (hit && hit.at && Date.now() - hit.at < AI_RECIPE_TTL) return hit.data;
+      } catch (e) { /* 缓存坏了就当没有 */ }
+      return null;
+    }
+
+    function writeAiRecipeCache(key, data) {
+      try {
+        const all = JSON.parse(localStorage.getItem(AI_RECIPE_CACHE_KEY) || '{}');
+        all[key] = { at: Date.now(), data };
+        const keep = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0)).slice(0, 20);
+        const next = {};
+        keep.forEach(k => { next[k] = all[k]; });
+        localStorage.setItem(AI_RECIPE_CACHE_KEY, JSON.stringify(next));
+      } catch (e) { /* 配额满就跳过缓存，不影响本次结果 */ }
+    }
+
+    function buildAiRecipePrompt(exclude) {
+      const days = Number(settings.expiringDays) || 7;
+      const minutes = aiMinutes.value ? (aiMinutes.value + ' 分钟内') : '时间不限';
+      const system = '你是家常菜助手。根据用户现有食材推荐 3 道能做的菜，优先用掉临期食材。\n'
+        + '只使用目录中存在的 id 作为 uses；missing 只放少量需另买的配料。\n\n'
+        + '只输出 json，不要 markdown、不要前后缀，格式：\n'
+        + '{\n'
+        + '  "dishes": [{"name": "菜名", "serves": 2, "minutes": 20,\n'
+        + '    "uses": [{"id": "目录id", "name": "食材", "amount": "2 个"}],\n'
+        + '    "missing": [{"name": "小葱", "amount": "少许"}],\n'
+        + '    "steps": ["步骤1", "步骤2", "步骤3"],\n'
+        + '    "why": "不超过 16 字的推荐理由"}],\n'
+        + '  "shoppingList": [{"name": "小葱", "amount": "1 把"}],\n'
+        + '  "note": "一句话备注"\n'
+        + '}\n\n'
+        + '规则：\n'
+        + '1. 正好 3 道菜；steps 3–6 条、每条不超过 20 字；missing 合计不超过 5 项。\n'
+        + '2. 不要编造 id；uses 必须是目录里的商品。\n'
+        + '3. 优先使用剩余天数 0..' + days + ' 的食材；没有临期食材就用普通食材。\n'
+        + '4. 遵守人数、用时、口味约束。\n';
+      let user = '库存目录（json 数组；id=商品id，n=名称，c=分类，l=位置，q=数量，d=距到期天数）：\n'
+        + JSON.stringify(buildAiCatalog(settings.aiDataScope))
+        + '\n\n偏好：' + aiServings.value + ' 人份；' + minutes + '；口味' + aiTaste.value + '。';
+      if (exclude && exclude.length) {
+        user += '\n上一轮已推荐（请换不同的菜）：' + exclude.join('、');
+      }
+      return [{ role: 'system', content: system }, { role: 'user', content: user }];
+    }
+
+    function normalizeAiDish(d, byId) {
+      if (!d || typeof d !== 'object') return null;
+      const name = String(d.name || '').trim().slice(0, 30);
+      if (!name) return null;
+      const uses = (Array.isArray(d.uses) ? d.uses : []).map(u => {
+        const id = typeof u === 'string' ? u : (u && u.id);
+        const p = id && byId.get(id);
+        if (!p) return null;
+        const st = getExpiryStatus(p.expiryDate).status;
+        return {
+          id: p.id,
+          name: p.name,
+          amount: String((u && u.amount) || '').slice(0, 16),
+          expiring: st === 'expiring' || st === 'expired'
+        };
+      }).filter(Boolean).slice(0, 8);
+      const missing = (Array.isArray(d.missing) ? d.missing : []).map(m => ({
+        name: String((m && m.name) || m || '').slice(0, 20),
+        amount: String((m && m.amount) || '').slice(0, 16)
+      })).filter(m => m.name).slice(0, 5);
+      const steps = (Array.isArray(d.steps) ? d.steps : [])
+        .map(s => String(s || '').trim().slice(0, 40)).filter(Boolean).slice(0, 6);
+      return {
+        name,
+        serves: Math.max(1, Math.min(Number(d.serves) || aiServings.value, 8)),
+        minutes: Math.max(1, Math.min(Number(d.minutes) || 30, 240)),
+        uses,
+        missing,
+        missingText: missing.map(m => m.name).join('、'),
+        steps,
+        why: String(d.why || '').slice(0, 20),
+        expiringCount: uses.filter(u => u.expiring).length
+      };
+    }
+
+    function applyAiRecipe(data, fromCache) {
+      const byId = new Map(products.value.map(p => [p.id, p]));
+      const dishes = (Array.isArray(data && data.dishes) ? data.dishes : [])
+        .map(d => normalizeAiDish(d, byId)).filter(Boolean).slice(0, 3);
+      aiDishes.value = dishes;
+      aiShoppingList.value = (Array.isArray(data && data.shoppingList) ? data.shoppingList : [])
+        .map(s => ({
+          name: String((s && s.name) || s || '').slice(0, 20),
+          amount: String((s && s.amount) || '').slice(0, 16)
+        })).filter(s => s.name).slice(0, 8);
+      aiRecipeNote.value = String((data && data.note) || '').slice(0, 60);
+      aiRecipeCached.value = !!fromCache;
+      aiExpandedDish.value = '';
+      if (dishes.length) aiPrefsOpen.value = false;
+      if (!dishes.length) aiError.value = 'AI 没给出菜谱，换个偏好试试。';
+    }
+
+    async function runAiRecipe(force) {
+      if (aiLoading.value) return;
+      if (!settings.aiEnabled || !aiBaseUrl()) { openAiPanel(); return; }
+      if (!products.value.length) {
+        showTip({
+          title: '库存还是空的',
+          body: '先录入商品，AI 才能按现有食材配菜。',
+          action: { label: '去录入', run: () => { closeAiPanel(); currentPage.value = 'scan'; } }
+        });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showTip({ title: '当前没有网络', body: '菜谱推荐需要联网；离线时可以先用普通搜索。' });
+        return;
+      }
+
+      const exclude = force ? aiDishes.value.map(d => d.name) : [];
+      const cacheKey = aiRecipeCacheKey(exclude);
+      if (!force) {
+        const cached = readAiRecipeCache(cacheKey);
+        if (cached) {
+          aiError.value = '';
+          applyAiRecipe(cached, true);
+          return;
+        }
+      }
+
+      const seq = ++aiRequestSeq.value;
+      aiLoading.value = true;
+      aiError.value = '';
+      aiRecipeCached.value = false;
+      try {
+        const data = await aiJson(buildAiRecipePrompt(exclude), { maxTokens: 1800, timeout: 45000 });
+        if (seq !== aiRequestSeq.value) return;
+        applyAiRecipe(data, false);
+        if (!aiError.value) writeAiRecipeCache(cacheKey, data);
+      } catch (e) {
+        if (seq !== aiRequestSeq.value) return;
+        aiDishes.value = [];
+        aiShoppingList.value = [];
+        aiRecipeNote.value = '';
+        aiError.value = 'AI 请求失败：' + String((e && e.message) || '未知错误');
+      } finally {
+        if (seq === aiRequestSeq.value) aiLoading.value = false;
+      }
     }
 
     const sortedProducts = computed(() => {
@@ -6681,6 +7716,8 @@ const app = createApp({
         if (settings.fontScale !== 'normal' && settings.fontScale !== 'large' && settings.fontScale !== 'xlarge') {
           settings.fontScale = 'normal';
         }
+        // v2.39.0：AI 数据范围枚举校验（minimal / full），非法值回落最小范围
+        if (settings.aiDataScope !== 'minimal' && settings.aiDataScope !== 'full') settings.aiDataScope = 'minimal';
         // v2.24.0：剩菜默认保质期 leftoverDefaultDays 兜底（1~30 天，默认 3）
         if (!settings.leftoverDefaultDays || settings.leftoverDefaultDays < 1) settings.leftoverDefaultDays = 3;
         else if (settings.leftoverDefaultDays > 30) settings.leftoverDefaultDays = 30;
@@ -8184,7 +9221,8 @@ const app = createApp({
       if (settings.barcodeLookupEnabled) on.push('条码查询');
       if (settings.nameCleanEnabled) on.push('名称清洗');
       if (settings.ocrEnabled) on.push('文字识别');
-      return on.length ? '已开启 ' + on.length + ' 项 · ' + on.join(' / ') : '4 项配置均未开启';
+      if (settings.aiEnabled) on.push('AI 助手');
+      return on.length ? '已开启 ' + on.length + ' 项 · ' + on.join(' / ') : '5 项配置均未开启';
     });
 
     // v2.21.6：Paddle init 单例启动器——tryPaddleOcr / preloadPaddleModel 共用同一份 init Promise 链：
@@ -11755,7 +12793,7 @@ const app = createApp({
     });
 
     // 调试/自动化测试钩子（不影响正常运行）
-    window.__foodin = { products, records, settings, syncState, saveData, cloudSync, applyStockDelta, executeRevoke, revokingRecord, clearAllData, applyImportPayload, loadTesseract, loadPaddleOcr, ensureScanLib, tesseractHost: () => tesseractHost, preloadPaddleModel, testPaddle, cancelPaddleOcr, paddleOcrReady: () => paddleOcrReady, paddleStatus, setPaddleModelUrls, resetPaddleState, runOcr, ocr, batchItems, addBatchItem, addBatchItemAndScroll, removeBatchItem, submitAllBatch, batchAlbumRef, batchCameraRef, batchOcrFromFile, clusterBoxesToLines, groupOcrLines, addGroupToBatch, splitGroupUi, toggleBatchGroupMode, ungroupedLineIndices, useBatchOcrSingleLine, useBatchOcrLine, useBatchOcrBarcode, cleanProductName, exportStockCsv, exportRecordsCsv, exportStatsCsv, WASTE_REASONS, wasteReviewMonth, handleConfigCodeText, openConfigQr, confirmDelete, executeWasteDeleteWithReason, decrementStock, currentPage, navigateTo, scanMode: () => scanMode.value, setScanMode: (v) => { scanMode.value = v; }, showScanModal: () => showScanModal.value, setShowScanModal: (v) => { showScanModal.value = v; }, showFilterModal: () => showFilterModal.value, setShowFilterModal: (v) => { showFilterModal.value = v; }, searchQuery, scanForm, editForm, foldedExpiry, foldExpiringProduct, unfoldExpiringProduct, unfoldAllExpiring, showFoldedExpiry: () => showFoldedExpiry.value, showLocationPanel, locPanelExpanded, placeAlertCount, displayLocation, locPickPlace, locPickZone, locPickTag, locClear, focusPlaceByName, focusZoneByName, focusLooseTag, looseLocationTags, placesWithZones, placesWithZonesView, placesNoZonesView, placesOrderedView, isPlaceZoned, migrateLooseLocationsToPlaces, purgeGhostProducts, dedupeProductIds, deterministicProductId, fnv1a32, findProduct, removeProduct, undoCache, UNDO_CACHE_KEY, loadUndoCache, saveUndoSnapshot, getUndoSnapshot, getUndoChanged, undoChangedFromDetail, dropUndoSnapshot, pruneUndoCache, cloneProduct, undoFieldDiff, undoFillEmpty, splitShelfLifeValue, setShelfLifeFromText, composeShelfLifeText, initEditShelfLife, backfillShelfLifeByDays, pickShelfLifeUnit, calcShelfLifeParts, calcExpiryDateFromParts, revokePreview, placeProducts, placeStatus, openEditModal, addPlace, removePlace, togglePlaceZones, addZoneToPlace, removeZoneFromPlace, setPlaceLayout, isLeftoverCategory, getReheatCount, isLeftoverUrgent, toggleCategoryWithLeftover, saveLeftoverDays, leftoverStats, ensureBuiltinCategories, replayState, lookupBarcode, apiMessage: () => apiMessage.value, apiSuccess: () => apiSuccess.value, apiLoading: () => apiLoading.value, cachedMode: () => cachedMode.value, cloudAutoHint, cloudAutoText, cloudAutoSet, cloudSyncButtonVisible, CLOUD_SYNC_PAGES, toastDone, toastFail, toastGuide, toastErr, toastDup, toastOcrOff, OCR_OFF_HINT,       showTip, closeTip, tipModal, tipOcrOff, runTipAction,      startRename, confirmRename, cancelRename, renaming, removeCategory, newPlaceInput, verifyBaiduProxy, confirmRevoke, tourActive: () => tourActive.value, tourStep: () => tourStep.value, TOUR_STEPS, startTour, endTour, startTourFromModule, nextTourStep, prevTourStep, tourDemoOwned: () => tourDemoOwned.value, seedDemoData, clearDemoData, tourFree: () => tourFree.value, tourBarTop: () => tourBarTop.value, tourRect: () => tourRect.value, enterTourFree, tourPrimary };   // v2.29.1：+tourBarTop getter（悬浮条贴边方向，供 E2E 验证）；v2.29.0：+tourFree getter + enterTourFree/tourPrimary（两阶段导览状态与主按钮行为，供 E2E 验证）；v2.28.5：+tourDemoOwned getter + seedDemoData/clearDemoData（示例数据注入与收回，供 E2E 验证）；v2.28.4：+tourActive/tourStep getter + TOUR_STEPS/startTour/endTour/startTourFromModule/nextTourStep/prevTourStep（导览状态取值/从模块开采/步进，供 E2E 验证；与模板 return 注册的同一批）；v2.21.5+：POC 入口（preloadPaddleModel/testPaddle）用于先评估 Paddle 准确率再做镜像决策；v2.21.7：+paddleStatus/setPaddleModelUrls/resetPaddleState 排查「45% 卡住切 Tesseract」与开关手动引入本地模型；v2.21.16：+ocr/batchItems/groupOcrLines 等暴露给 E2E 测试钩子；v2.21.16b：+clusterBoxesToLines Paddle bbox Y 聚类重组行；v2.22.3：+scanMode getter/setter + showScanModal getter/setter 让外部测试可触发扫码弹层并切换扫码模式；v2.23.0：+searchQuery/scanForm/editForm/位置浮层与两级位置 helpers（displayLocation/locPick* / focus*Place）；v2.23.4：+showFilterModal/setShowFilterModal 让外部测试可触发筛选弹层；+placesWithZones 仅渲染有分区的 place；v2.23.4⑨：+placesWithZonesView/placesNoZonesView/isPlaceZoned/migrateLooseLocationsToPlaces 设置页分组渲染 + 跨组拖拽约束 + 一次性迁移 independent tags → places
+    window.__foodin = { products, records, settings, syncState, saveData, cloudSync, applyStockDelta, executeRevoke, revokingRecord, clearAllData, applyImportPayload, loadTesseract, loadPaddleOcr, ensureScanLib, tesseractHost: () => tesseractHost, preloadPaddleModel, testPaddle, cancelPaddleOcr, paddleOcrReady: () => paddleOcrReady, paddleStatus, setPaddleModelUrls, resetPaddleState, runOcr, ocr, batchItems, addBatchItem, addBatchItemAndScroll, removeBatchItem, submitAllBatch, batchAlbumRef, batchCameraRef, batchOcrFromFile, clusterBoxesToLines, groupOcrLines, addGroupToBatch, splitGroupUi, toggleBatchGroupMode, ungroupedLineIndices, useBatchOcrSingleLine, useBatchOcrLine, useBatchOcrBarcode, cleanProductName, exportStockCsv, exportRecordsCsv, exportStatsCsv, WASTE_REASONS, wasteReviewMonth, handleConfigCodeText, openConfigQr, confirmDelete, executeWasteDeleteWithReason, decrementStock, currentPage, navigateTo, scanMode: () => scanMode.value, setScanMode: (v) => { scanMode.value = v; }, showScanModal: () => showScanModal.value, setShowScanModal: (v) => { showScanModal.value = v; }, showFilterModal: () => showFilterModal.value, setShowFilterModal: (v) => { showFilterModal.value = v; }, searchQuery, showAiPanel: () => showAiPanel.value, setShowAiPanel: (v) => { showAiPanel.value = v; }, aiInput, aiLoading, aiAnswer, aiConfidence, aiResults, aiError, aiMatchIds, aiStatusHint: () => aiStatusHint.value, aiMode, aiServings, aiMinutes, aiTaste, aiDishes, aiShoppingList, aiRecipeNote, aiRecipeCached, aiExpandedDish, aiPrefsOpen, aiRecording, aiRecordSec, aiAsrBusy, aiVoiceSupported: () => aiVoiceSupported.value, startAiRecording, stopAiRecording, blobToWav16k, uploadAiAsr, aiMinuteOptions, aiTasteOptions, openAiPanel, closeAiPanel, resetAiPanel, runAiSearch, applyAiMatchIds, openAiResult, clearAiMatchIds, setAiEnabled, saveAiSettings, setAiMode, toggleDishSteps, runAiRecipe, aiRecipeCacheKey, readAiRecipeCache, writeAiRecipeCache, buildAiCatalog, localFuzzyMatch, aiBaseUrl, scanForm, editForm, foldedExpiry, foldExpiringProduct, unfoldExpiringProduct, unfoldAllExpiring, showFoldedExpiry: () => showFoldedExpiry.value, showLocationPanel, locPanelExpanded, placeAlertCount, displayLocation, locPickPlace, locPickZone, locPickTag, locClear, focusPlaceByName, focusZoneByName, focusLooseTag, looseLocationTags, placesWithZones, placesWithZonesView, placesNoZonesView, placesOrderedView, isPlaceZoned, migrateLooseLocationsToPlaces, purgeGhostProducts, dedupeProductIds, deterministicProductId, fnv1a32, findProduct, removeProduct, undoCache, UNDO_CACHE_KEY, loadUndoCache, saveUndoSnapshot, getUndoSnapshot, getUndoChanged, undoChangedFromDetail, dropUndoSnapshot, pruneUndoCache, cloneProduct, undoFieldDiff, undoFillEmpty, splitShelfLifeValue, setShelfLifeFromText, composeShelfLifeText, initEditShelfLife, backfillShelfLifeByDays, pickShelfLifeUnit, calcShelfLifeParts, calcExpiryDateFromParts, revokePreview, placeProducts, placeStatus, openEditModal, addPlace, removePlace, togglePlaceZones, addZoneToPlace, removeZoneFromPlace, setPlaceLayout, isLeftoverCategory, getReheatCount, isLeftoverUrgent, toggleCategoryWithLeftover, saveLeftoverDays, leftoverStats, ensureBuiltinCategories, replayState, lookupBarcode, apiMessage: () => apiMessage.value, apiSuccess: () => apiSuccess.value, apiLoading: () => apiLoading.value, cachedMode: () => cachedMode.value, cloudAutoHint, cloudAutoText, cloudAutoSet, cloudSyncButtonVisible, CLOUD_SYNC_PAGES, toastDone, toastFail, toastGuide, toastErr, toastDup, toastOcrOff, OCR_OFF_HINT,       showTip, closeTip, tipModal, tipOcrOff, runTipAction,      startRename, confirmRename, cancelRename, renaming, removeCategory, newPlaceInput, verifyBaiduProxy, confirmRevoke, tourActive: () => tourActive.value, tourStep: () => tourStep.value, TOUR_STEPS, startTour, endTour, startTourFromModule, nextTourStep, prevTourStep, tourDemoOwned: () => tourDemoOwned.value, seedDemoData, clearDemoData, tourFree: () => tourFree.value, tourBarTop: () => tourBarTop.value, tourRect: () => tourRect.value, enterTourFree, tourPrimary };   // v2.29.1：+tourBarTop getter（悬浮条贴边方向，供 E2E 验证）；v2.29.0：+tourFree getter + enterTourFree/tourPrimary（两阶段导览状态与主按钮行为，供 E2E 验证）；v2.28.5：+tourDemoOwned getter + seedDemoData/clearDemoData（示例数据注入与收回，供 E2E 验证）；v2.28.4：+tourActive/tourStep getter + TOUR_STEPS/startTour/endTour/startTourFromModule/nextTourStep/prevTourStep（导览状态取值/从模块开采/步进，供 E2E 验证；与模板 return 注册的同一批）；v2.21.5+：POC 入口（preloadPaddleModel/testPaddle）用于先评估 Paddle 准确率再做镜像决策；v2.21.7：+paddleStatus/setPaddleModelUrls/resetPaddleState 排查「45% 卡住切 Tesseract」与开关手动引入本地模型；v2.21.16：+ocr/batchItems/groupOcrLines 等暴露给 E2E 测试钩子；v2.21.16b：+clusterBoxesToLines Paddle bbox Y 聚类重组行；v2.22.3：+scanMode getter/setter + showScanModal getter/setter 让外部测试可触发扫码弹层并切换扫码模式；v2.23.0：+searchQuery/scanForm/editForm/位置浮层与两级位置 helpers（displayLocation/locPick* / focus*Place）；v2.23.4：+showFilterModal/setShowFilterModal 让外部测试可触发筛选弹层；+placesWithZones 仅渲染有分区的 place；v2.23.4⑨：+placesWithZonesView/placesNoZonesView/isPlaceZoned/migrateLooseLocationsToPlaces 设置页分组渲染 + 跨组拖拽约束 + 一次性迁移 independent tags → places
 
     return {
       // v2.26.1 修复（P0-01）：设置页 5 个开关的 @update:model-value 处理器直接调用 saveData() / showToast()，
@@ -11811,6 +12849,13 @@ const app = createApp({
       // v2.35.0：高级设置二级页
       // v2.35.0：高级设置入口（单卡入口 → 四张配置卡平铺页）
       openAdvancedSettings, backToSettings, advancedSummary,
+      // v2.39.0：AI 助手（模糊找商品）
+      showAiPanel, aiInput, aiLoading, aiAnswer, aiConfidence, aiResults, aiError, aiMatchIds, aiStatusHint,
+      aiMode, aiServings, aiMinutes, aiTaste, aiDishes, aiShoppingList, aiRecipeNote, aiRecipeCached, aiExpandedDish, aiPrefsOpen, aiScrollRef,
+      aiRecording, aiRecordSec, aiAsrBusy, aiVoiceSupported, startAiRecording, stopAiRecording, blobToWav16k, uploadAiAsr,
+      aiMinuteOptions, aiTasteOptions,
+      openAiPanel, closeAiPanel, resetAiPanel, runAiSearch, applyAiMatchIds, openAiResult, clearAiMatchIds,
+      setAiEnabled, saveAiSettings, setAiMode, toggleDishSteps, runAiRecipe,
       verifyBaiduProxy,  // v2.34.0：探测百度代理连通性（/health）
       // v2.22.0：一键导出表格 / 名称清洗 / 扫码配置同步 / 浪费复盘
       exportStockCsv, exportRecordsCsv, exportStatsCsv,
