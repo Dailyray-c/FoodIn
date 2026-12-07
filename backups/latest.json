@@ -1,269 +1,7 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-02T06:26:18.785Z",
+  "syncedAt": "2026-12-06T10:54:51.391Z",
   "events": [
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1358",
-      "ts": "2026-12-01T12:35:19.684Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "0407a143-f2bc-4d85-9dd3-10a9fa151463",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1359",
-      "ts": "2026-12-01T12:35:19.686Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "cf0eb584-3fb6-461d-bffd-7dd6048e27ce",
-      "patch": {
-        "id": "cf0eb584-3fb6-461d-bffd-7dd6048e27ce",
-        "type": "eat",
-        "productId": "0407a143-f2bc-4d85-9dd3-10a9fa151463",
-        "productName": "雪碧长款易拉罐",
-        "barcode": "",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "330毫升",
-        "reason": "",
-        "createdAt": "2026-12-01T12:35:19.652Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1360",
-      "ts": "2026-12-01T12:35:46.927Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "05fe9124-bf6a-43af-bd12-9237c8d3a5f7",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1361",
-      "ts": "2026-12-01T12:35:46.959Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "05fe9124-bf6a-43af-bd12-9237c8d3a5f7",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1362",
-      "ts": "2026-12-01T12:35:46.961Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "e2868319-13a6-4cdf-b6ca-5ffcb02ba9b5",
-      "patch": {
-        "id": "e2868319-13a6-4cdf-b6ca-5ffcb02ba9b5",
-        "type": "eat",
-        "productId": "05fe9124-bf6a-43af-bd12-9237c8d3a5f7",
-        "productName": "盒马三文鱼刺身",
-        "barcode": "6971873743247",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "",
-        "reason": "",
-        "createdAt": "2026-12-01T12:35:46.928Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1363",
-      "ts": "2026-12-01T12:36:08.056Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "b97f9e35-f4bc-42d8-abe7-bb8b0865f358",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1364",
-      "ts": "2026-12-01T12:36:08.085Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "b97f9e35-f4bc-42d8-abe7-bb8b0865f358",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1365",
-      "ts": "2026-12-01T12:36:08.087Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "1c932915-79b7-4548-99d8-2cfc15e9e411",
-      "patch": {
-        "id": "1c932915-79b7-4548-99d8-2cfc15e9e411",
-        "type": "eat",
-        "productId": "b97f9e35-f4bc-42d8-abe7-bb8b0865f358",
-        "productName": "盒马低糖甜豆浆",
-        "barcode": "",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "1升",
-        "reason": "",
-        "createdAt": "2026-12-01T12:36:08.057Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1366",
-      "ts": "2026-12-01T12:36:19.428Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "90813746-e874-413e-a47a-487586bf5f21",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1367",
-      "ts": "2026-12-01T12:36:19.458Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "90813746-e874-413e-a47a-487586bf5f21",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1368",
-      "ts": "2026-12-01T12:36:19.460Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "50600500-e4ff-4c97-af42-973deb108556",
-      "patch": {
-        "id": "50600500-e4ff-4c97-af42-973deb108556",
-        "type": "eat",
-        "productId": "90813746-e874-413e-a47a-487586bf5f21",
-        "productName": "盒马焦糖味爆米花",
-        "barcode": "6923985715612",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "130克",
-        "reason": "",
-        "createdAt": "2026-12-01T12:36:19.429Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1369",
-      "ts": "2026-12-01T12:36:27.345Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "92d5d2c2-935b-44cf-8bc1-0b68c4694cb7",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1370",
-      "ts": "2026-12-01T12:36:27.372Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "92d5d2c2-935b-44cf-8bc1-0b68c4694cb7",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1371",
-      "ts": "2026-12-01T12:36:27.374Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "07b93aaf-223a-4952-b779-b024363abb4e",
-      "patch": {
-        "id": "07b93aaf-223a-4952-b779-b024363abb4e",
-        "type": "eat",
-        "productId": "92d5d2c2-935b-44cf-8bc1-0b68c4694cb7",
-        "productName": "云雾红心苹果气泡果汁 复合果汁饮料",
-        "barcode": "6932968547454",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "1.25L",
-        "reason": "",
-        "createdAt": "2026-12-01T12:36:27.346Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1372",
-      "ts": "2026-12-01T12:36:33.835Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "40a09eb8-0549-4a51-9bf8-ffd196b0246a",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1373",
-      "ts": "2026-12-01T12:36:33.864Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "40a09eb8-0549-4a51-9bf8-ffd196b0246a",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1374",
-      "ts": "2026-12-01T12:36:33.866Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "1afb0b20-b8c0-4663-beed-75dfff9fc8f7",
-      "patch": {
-        "id": "1afb0b20-b8c0-4663-beed-75dfff9fc8f7",
-        "type": "eat",
-        "productId": "40a09eb8-0549-4a51-9bf8-ffd196b0246a",
-        "productName": "馥香四窨茉莉花茶",
-        "barcode": "6939729914210",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "2升",
-        "reason": "",
-        "createdAt": "2026-12-01T12:36:33.836Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1375",
-      "ts": "2026-12-01T12:36:44.555Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "4d6a12a1-125e-426c-a4cf-95d53e678b5c",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1376",
-      "ts": "2026-12-01T12:36:44.584Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "4d6a12a1-125e-426c-a4cf-95d53e678b5c",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:gx49:1377",
-      "ts": "2026-12-01T12:36:44.586Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "f3bc3528-30ab-4818-8019-4804772708b0",
-      "patch": {
-        "id": "f3bc3528-30ab-4818-8019-4804772708b0",
-        "type": "eat",
-        "productId": "4d6a12a1-125e-426c-a4cf-95d53e678b5c",
-        "productName": "盒马超盒算蒜香黄油牛肉粒",
-        "barcode": "",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "200克",
-        "reason": "",
-        "createdAt": "2026-12-01T12:36:44.555Z"
-      }
-    },
     {
       "id": "dev-mu15jd1y7fj2if:nwo3:620",
       "ts": "2026-12-02T05:07:07.515Z",
@@ -350,6 +88,172 @@
         "netContent": "",
         "reason": "",
         "createdAt": "2026-12-02T05:07:21.911Z"
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1378",
+      "ts": "2026-12-06T10:53:04.460Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "tesseract"
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1379",
+      "ts": "2026-12-06T10:54:08.435Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "73e58af7-f705-456b-974b-d2b607db8431",
+      "patch": {
+        "delta": -1,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1380",
+      "ts": "2026-12-06T10:54:08.466Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "73e58af7-f705-456b-974b-d2b607db8431",
+      "patch": {
+        "updatedAt": "2026-12-06T10:54:08.435Z"
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1381",
+      "ts": "2026-12-06T10:54:08.468Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "def89d44-35c8-406e-ac98-68e5c4180812",
+      "patch": {
+        "id": "def89d44-35c8-406e-ac98-68e5c4180812",
+        "type": "eat",
+        "productId": "73e58af7-f705-456b-974b-d2b607db8431",
+        "productName": "石榴",
+        "barcode": "",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-06T10:54:08.438Z"
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1382",
+      "ts": "2026-12-06T10:54:18.820Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "9f0eeb90-60d3-48e8-b70b-100b94b17f6e",
+      "patch": {
+        "delta": -1,
+        "quantity": 0
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1383",
+      "ts": "2026-12-06T10:54:18.850Z",
+      "kind": "product",
+      "op": "delete",
+      "key": "9f0eeb90-60d3-48e8-b70b-100b94b17f6e",
+      "patch": null
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1384",
+      "ts": "2026-12-06T10:54:18.852Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "8f69a9bc-c0bf-4ed2-827d-715d9325ba39",
+      "patch": {
+        "id": "8f69a9bc-c0bf-4ed2-827d-715d9325ba39",
+        "type": "eat",
+        "productId": "9f0eeb90-60d3-48e8-b70b-100b94b17f6e",
+        "productName": "鹏丰鹏丰烤片香葱焦饼",
+        "barcode": "6971834300311",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-06T10:54:18.821Z"
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1385",
+      "ts": "2026-12-06T10:54:33.594Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "00fb8192-43bb-47de-a633-ad959cb42286",
+      "patch": {
+        "delta": -1,
+        "quantity": 0
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1386",
+      "ts": "2026-12-06T10:54:33.624Z",
+      "kind": "product",
+      "op": "delete",
+      "key": "00fb8192-43bb-47de-a633-ad959cb42286",
+      "patch": null
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1387",
+      "ts": "2026-12-06T10:54:33.626Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "72a25cbe-d03d-4bcb-b586-cc272324b839",
+      "patch": {
+        "id": "72a25cbe-d03d-4bcb-b586-cc272324b839",
+        "type": "eat",
+        "productId": "00fb8192-43bb-47de-a633-ad959cb42286",
+        "productName": "合味道冬阴功风味杯面🍜",
+        "barcode": "",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "136克",
+        "reason": "",
+        "createdAt": "2026-12-06T10:54:33.595Z"
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1388",
+      "ts": "2026-12-06T10:54:36.027Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "a7c408c4-5180-4e95-8f70-6d21c1305d21",
+      "patch": {
+        "delta": -1,
+        "quantity": 0
+      }
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1389",
+      "ts": "2026-12-06T10:54:36.057Z",
+      "kind": "product",
+      "op": "delete",
+      "key": "a7c408c4-5180-4e95-8f70-6d21c1305d21",
+      "patch": null
+    },
+    {
+      "id": "dev-mu0mi3qk6dij1g:bfbb:1390",
+      "ts": "2026-12-06T10:54:36.059Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "56cca855-148b-4f9b-8340-f6337976c1bb",
+      "patch": {
+        "id": "56cca855-148b-4f9b-8340-f6337976c1bb",
+        "type": "eat",
+        "productId": "a7c408c4-5180-4e95-8f70-6d21c1305d21",
+        "productName": "盒马招牌双皮奶",
+        "barcode": "6932968543111",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-06T10:54:36.028Z"
       }
     }
   ],
@@ -13812,10 +13716,10 @@
       "nameCleanCustom": "",
       "nameCleanWhitelist": "",
       "fontScale": "normal",
-      "ocrEngine": "baidu",
+      "ocrEngine": "tesseract",
       "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY"
     },
-    "upToId": "dev-mu15jd1y7fj2if:nwo3:626",
+    "upToId": "dev-mu0mi3qk6dij1g:gx49:1377",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
