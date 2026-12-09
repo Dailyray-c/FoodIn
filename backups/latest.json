@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-07T12:17:30.335Z",
+  "syncedAt": "2026-12-09T02:30:08.767Z",
   "events": [
     {
       "id": "dev-mu0mi3qk6dij1g:1y56:1398",
@@ -410,6 +410,54 @@
         "reason": "",
         "createdAt": "2026-12-07T12:17:14.987Z"
       }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:q7vo:627",
+      "ts": "2026-12-08T12:12:37.890Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "aiEnabled",
+      "patch": false
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:q7vo:628",
+      "ts": "2026-12-08T12:12:37.891Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "aiProxyUrl",
+      "patch": ""
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:q7vo:629",
+      "ts": "2026-12-08T12:12:37.892Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "aiDataScope",
+      "patch": "minimal"
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:q7vo:630",
+      "ts": "2026-12-08T12:12:37.893Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "baidu"
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:q7vo:631",
+      "ts": "2026-12-08T12:12:44.583Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "aiEnabled",
+      "patch": true
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:knkd:638",
+      "ts": "2026-12-09T02:30:08.736Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "paddle"
     }
   ],
   "snapshot": {
@@ -13995,10 +14043,13 @@
       "nameCleanCustom": "",
       "nameCleanWhitelist": "",
       "fontScale": "normal",
-      "ocrEngine": "tesseract",
-      "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY"
+      "ocrEngine": "paddle",
+      "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY",
+      "aiEnabled": true,
+      "aiProxyUrl": "",
+      "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu0mi3qk6dij1g:2rap:1421",
+    "upToId": "dev-mu1udqqh6nbern:knkd:638",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
@@ -15135,7 +15186,10 @@
       "record:e29dc6ae-fc60-4f38-bfe9-01c85c631673",
       "product:9ced0b0e-6a05-4042-93a8-69918931506c",
       "record:9a5b43c1-b41f-4531-a16a-349e84ad8f7b",
-      "record:b323053e-8f3d-4172-ab32-199e138eb6e8"
+      "record:b323053e-8f3d-4172-ab32-199e138eb6e8",
+      "setting:aiEnabled",
+      "setting:aiProxyUrl",
+      "setting:aiDataScope"
     ]
   },
   "barcodeCache": {
