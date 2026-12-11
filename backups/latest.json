@@ -1,266 +1,7 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-09T10:38:33.185Z",
+  "syncedAt": "2026-12-10T13:49:39.839Z",
   "events": [
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1410",
-      "ts": "2026-12-07T10:17:19.582Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "a5533fce-5c67-43d0-8f7a-2cfdf99f433a",
-      "patch": null
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1411",
-      "ts": "2026-12-07T10:17:19.584Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "0f8bdab9-c6d8-46c5-9e01-b17a2fbcaf6b",
-      "patch": {
-        "id": "0f8bdab9-c6d8-46c5-9e01-b17a2fbcaf6b",
-        "type": "eat",
-        "productId": "a5533fce-5c67-43d0-8f7a-2cfdf99f433a",
-        "productName": "好多鱼鲜香海苔味焙烤型马铃薯膨化食品33克",
-        "barcode": "6920907808032",
-        "quantity": -1,
-        "detail": "正常吃完 -1",
-        "unitPrice": 0,
-        "netContent": "",
-        "reason": "",
-        "createdAt": "2026-12-07T10:17:19.553Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1412",
-      "ts": "2026-12-07T10:19:13.214Z",
-      "kind": "product",
-      "op": "upsert",
-      "key": "5af7d4d2-d846-4f7e-aed3-7d78c0eb66fb",
-      "patch": {
-        "id": "5af7d4d2-d846-4f7e-aed3-7d78c0eb66fb",
-        "name": "海福盛福建米线糊",
-        "barcode": "",
-        "location": "书房储藏架",
-        "category": "零食饮料",
-        "stockInDate": "2026-12-07",
-        "productionDate": "2026-11-13",
-        "expiryDate": "2027-08-10",
-        "shelfLife": "270天",
-        "quantity": 2,
-        "brand": "",
-        "spec": "",
-        "netContent": "26克",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-07T10:19:13.189Z",
-        "updatedAt": "2026-12-07T10:19:13.189Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1413",
-      "ts": "2026-12-07T10:19:13.216Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "2184a300-50f2-4dc0-a4f7-bb6eab266896",
-      "patch": {
-        "id": "2184a300-50f2-4dc0-a4f7-bb6eab266896",
-        "type": "in",
-        "productId": "5af7d4d2-d846-4f7e-aed3-7d78c0eb66fb",
-        "productName": "海福盛福建米线糊",
-        "barcode": "",
-        "quantity": 2,
-        "detail": "新增入库 +2",
-        "unitPrice": 0,
-        "netContent": "26克",
-        "reason": "",
-        "createdAt": "2026-12-07T10:19:13.190Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1414",
-      "ts": "2026-12-07T10:20:37.142Z",
-      "kind": "product",
-      "op": "upsert",
-      "key": "52df37ec-07aa-4017-a7ee-bd43a245e2d3",
-      "patch": {
-        "id": "52df37ec-07aa-4017-a7ee-bd43a245e2d3",
-        "name": "珍珍岭南荔枝饮料",
-        "barcode": "",
-        "location": "餐边柜",
-        "category": "零食饮料",
-        "stockInDate": "2026-12-07",
-        "productionDate": "2026-06-20",
-        "expiryDate": "2027-03-17",
-        "shelfLife": "270天",
-        "quantity": 10,
-        "brand": "",
-        "spec": "",
-        "netContent": "238毫升",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-07T10:20:37.116Z",
-        "updatedAt": "2026-12-07T10:20:37.116Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1415",
-      "ts": "2026-12-07T10:20:37.144Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "73f54934-537d-455a-b3d6-e755827fb9ee",
-      "patch": {
-        "id": "73f54934-537d-455a-b3d6-e755827fb9ee",
-        "type": "in",
-        "productId": "52df37ec-07aa-4017-a7ee-bd43a245e2d3",
-        "productName": "珍珍岭南荔枝饮料",
-        "barcode": "",
-        "quantity": 10,
-        "detail": "新增入库 +10",
-        "unitPrice": 0,
-        "netContent": "238毫升",
-        "reason": "",
-        "createdAt": "2026-12-07T10:20:37.117Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1416",
-      "ts": "2026-12-07T10:22:09.824Z",
-      "kind": "product",
-      "op": "upsert",
-      "key": "1b65169d-763c-4869-9d1e-ac2e4e92af9c",
-      "patch": {
-        "id": "1b65169d-763c-4869-9d1e-ac2e4e92af9c",
-        "name": "津津卤汁豆腐干",
-        "barcode": "",
-        "location": "冷藏",
-        "category": "零食饮料",
-        "stockInDate": "2026-12-07",
-        "productionDate": "2026-11-30",
-        "expiryDate": "2027-05-30",
-        "shelfLife": "6个月",
-        "quantity": 9,
-        "brand": "",
-        "spec": "",
-        "netContent": "90克",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-07T10:22:09.799Z",
-        "updatedAt": "2026-12-07T10:22:09.799Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:1y56:1417",
-      "ts": "2026-12-07T10:22:09.826Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "e29dc6ae-fc60-4f38-bfe9-01c85c631673",
-      "patch": {
-        "id": "e29dc6ae-fc60-4f38-bfe9-01c85c631673",
-        "type": "in",
-        "productId": "1b65169d-763c-4869-9d1e-ac2e4e92af9c",
-        "productName": "津津卤汁豆腐干",
-        "barcode": "",
-        "quantity": 9,
-        "detail": "新增入库 +9",
-        "unitPrice": 0,
-        "netContent": "90克",
-        "reason": "",
-        "createdAt": "2026-12-07T10:22:09.799Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:2rap:1418",
-      "ts": "2026-12-07T12:16:08.640Z",
-      "kind": "product",
-      "op": "upsert",
-      "key": "9ced0b0e-6a05-4042-93a8-69918931506c",
-      "patch": {
-        "id": "9ced0b0e-6a05-4042-93a8-69918931506c",
-        "name": "盒马M4-5和牛",
-        "barcode": "",
-        "location": "冷冻生肉抽屉",
-        "category": "冷冻食品",
-        "stockInDate": "2026-12-07",
-        "productionDate": "2026-11-08",
-        "expiryDate": "2027-05-08",
-        "shelfLife": "6个月",
-        "quantity": 1,
-        "brand": "",
-        "spec": "",
-        "netContent": "360克",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-07T12:16:08.615Z",
-        "updatedAt": "2026-12-07T12:16:08.615Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:2rap:1419",
-      "ts": "2026-12-07T12:16:08.642Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "9a5b43c1-b41f-4531-a16a-349e84ad8f7b",
-      "patch": {
-        "id": "9a5b43c1-b41f-4531-a16a-349e84ad8f7b",
-        "type": "in",
-        "productId": "9ced0b0e-6a05-4042-93a8-69918931506c",
-        "productName": "盒马M4-5和牛",
-        "barcode": "",
-        "quantity": 1,
-        "detail": "新增入库 +1",
-        "unitPrice": 0,
-        "netContent": "360克",
-        "reason": "",
-        "createdAt": "2026-12-07T12:16:08.616Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:2rap:1420",
-      "ts": "2026-12-07T12:17:15.013Z",
-      "kind": "product",
-      "op": "upsert",
-      "key": "9ced0b0e-6a05-4042-93a8-69918931506c",
-      "patch": {
-        "name": "火锅🍲盒马M4-5和牛",
-        "updatedAt": "2026-12-07T12:17:14.986Z"
-      }
-    },
-    {
-      "id": "dev-mu0mi3qk6dij1g:2rap:1421",
-      "ts": "2026-12-07T12:17:15.015Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "b323053e-8f3d-4172-ab32-199e138eb6e8",
-      "patch": {
-        "id": "b323053e-8f3d-4172-ab32-199e138eb6e8",
-        "type": "adjust",
-        "productId": "9ced0b0e-6a05-4042-93a8-69918931506c",
-        "productName": "火锅🍲盒马M4-5和牛",
-        "barcode": "",
-        "quantity": 0,
-        "detail": "名称：盒马M4-5和牛 → 火锅🍲盒马M4-5和牛",
-        "unitPrice": 0,
-        "netContent": "360克",
-        "reason": "",
-        "createdAt": "2026-12-07T12:17:14.987Z"
-      }
-    },
-    {
-      "id": "dev-mu15jd1y7fj2if:q7vo:627",
-      "ts": "2026-12-08T12:12:37.890Z",
-      "kind": "setting",
-      "op": "upsert",
-      "key": "aiEnabled",
-      "patch": false
-    },
     {
       "id": "dev-mu15jd1y7fj2if:q7vo:628",
       "ts": "2026-12-08T12:12:37.891Z",
@@ -587,6 +328,45 @@
         "netContent": "",
         "reason": "",
         "createdAt": "2026-12-09T10:38:17.649Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:bro8:651",
+      "ts": "2026-12-10T13:49:23.602Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "6148236b-8eed-4289-9615-07d0e6ec3b7a",
+      "patch": {
+        "delta": -1,
+        "quantity": 0
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:bro8:652",
+      "ts": "2026-12-10T13:49:23.630Z",
+      "kind": "product",
+      "op": "delete",
+      "key": "6148236b-8eed-4289-9615-07d0e6ec3b7a",
+      "patch": null
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:bro8:653",
+      "ts": "2026-12-10T13:49:23.632Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "5ef4af3b-7dd4-43d6-8d62-0c027b34d90a",
+      "patch": {
+        "id": "5ef4af3b-7dd4-43d6-8d62-0c027b34d90a",
+        "type": "eat",
+        "productId": "6148236b-8eed-4289-9615-07d0e6ec3b7a",
+        "productName": "盒马酸菜白肉",
+        "barcode": "6932968517662",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-10T13:49:23.602Z"
       }
     }
   ],
@@ -14379,11 +14159,11 @@
       "fontScale": "normal",
       "ocrEngine": "paddle",
       "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY",
-      "aiEnabled": true,
+      "aiEnabled": false,
       "aiProxyUrl": "",
       "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu1udqqh6nbern:1udo:650",
+    "upToId": "dev-mu15jd1y7fj2if:q7vo:627",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
