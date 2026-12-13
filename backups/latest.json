@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-10T13:49:39.839Z",
+  "syncedAt": "2026-12-13T00:45:14.889Z",
   "events": [
     {
       "id": "dev-mu15jd1y7fj2if:q7vo:628",
@@ -368,6 +368,14 @@
         "reason": "",
         "createdAt": "2026-12-10T13:49:23.602Z"
       }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:fdrz:632",
+      "ts": "2026-12-13T00:45:14.858Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "baidu"
     }
   ],
   "snapshot": {
@@ -4293,27 +4301,6 @@
         "note": "",
         "createdAt": "2026-12-09T10:34:25.596Z",
         "updatedAt": "2026-12-09T10:34:25.596Z"
-      },
-      {
-        "id": "6148236b-8eed-4289-9615-07d0e6ec3b7a",
-        "name": "盒马酸菜白肉",
-        "barcode": "6932968517662",
-        "location": "冷冻熟食抽屉",
-        "category": "冷冻食品",
-        "stockInDate": "2026-12-09",
-        "productionDate": "2026-12-08",
-        "expiryDate": "2026-12-12",
-        "shelfLife": "4天",
-        "quantity": 1,
-        "brand": "",
-        "spec": "",
-        "netContent": "",
-        "manufacturer": "",
-        "price": 29.9,
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-09T10:37:03.983Z",
-        "updatedAt": "2026-12-09T10:37:03.983Z"
       },
       {
         "id": "174943dc-2a82-469c-b211-306c3dc9d1d9",
@@ -14087,6 +14074,19 @@
         "netContent": "",
         "reason": "",
         "createdAt": "2026-12-09T10:38:17.649Z"
+      },
+      {
+        "id": "5ef4af3b-7dd4-43d6-8d62-0c027b34d90a",
+        "type": "eat",
+        "productId": "6148236b-8eed-4289-9615-07d0e6ec3b7a",
+        "productName": "盒马酸菜白肉",
+        "barcode": "6932968517662",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-10T13:49:23.602Z"
       }
     ],
     "settings": {
@@ -14157,13 +14157,13 @@
       "nameCleanCustom": "",
       "nameCleanWhitelist": "",
       "fontScale": "normal",
-      "ocrEngine": "paddle",
+      "ocrEngine": "baidu",
       "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY",
-      "aiEnabled": false,
+      "aiEnabled": true,
       "aiProxyUrl": "",
       "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu15jd1y7fj2if:q7vo:627",
+    "upToId": "dev-mu15jd1y7fj2if:fdrz:632",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
@@ -15315,7 +15315,8 @@
       "product:6148236b-8eed-4289-9615-07d0e6ec3b7a",
       "record:ec3d61a0-c29d-4a69-81fa-afa427754f82",
       "product:174943dc-2a82-469c-b211-306c3dc9d1d9",
-      "record:9d2e3eaa-454f-45ba-be9d-ae6334af014b"
+      "record:9d2e3eaa-454f-45ba-be9d-ae6334af014b",
+      "record:5ef4af3b-7dd4-43d6-8d62-0c027b34d90a"
     ]
   },
   "barcodeCache": {
