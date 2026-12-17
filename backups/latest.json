@@ -1,157 +1,7 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-16T13:24:05.695Z",
+  "syncedAt": "2026-12-17T22:37:13.028Z",
   "events": [
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:671",
-      "ts": "2026-12-14T16:00:55.461Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "891e52a9-251a-48af-aa65-e99de1d8ad7b",
-      "patch": null
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:672",
-      "ts": "2026-12-14T16:00:55.462Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "45f96d00-bee9-488b-8ce0-ed194a31ddde",
-      "patch": {
-        "id": "45f96d00-bee9-488b-8ce0-ed194a31ddde",
-        "type": "eat",
-        "productId": "891e52a9-251a-48af-aa65-e99de1d8ad7b",
-        "productName": "鲷鱼烧",
-        "barcode": "",
-        "quantity": -1,
-        "detail": "吃完一份 -1",
-        "unitPrice": 0,
-        "netContent": "",
-        "reason": "",
-        "createdAt": "2026-12-14T16:00:55.431Z"
-      }
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:673",
-      "ts": "2026-12-14T16:01:04.633Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "1695a722-07a2-4f82-84c6-4b219e0b2f34",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:674",
-      "ts": "2026-12-14T16:01:04.665Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "1695a722-07a2-4f82-84c6-4b219e0b2f34",
-      "patch": null
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:675",
-      "ts": "2026-12-14T16:01:04.667Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "2dd59431-8137-4a39-b7ae-afee3ab8e11b",
-      "patch": {
-        "id": "2dd59431-8137-4a39-b7ae-afee3ab8e11b",
-        "type": "eat",
-        "productId": "1695a722-07a2-4f82-84c6-4b219e0b2f34",
-        "productName": "炸货拼盘",
-        "barcode": "",
-        "quantity": -1,
-        "detail": "吃完一份 -1",
-        "unitPrice": 0,
-        "netContent": "",
-        "reason": "",
-        "createdAt": "2026-12-14T16:01:04.633Z"
-      }
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:676",
-      "ts": "2026-12-14T16:01:07.033Z",
-      "kind": "product",
-      "op": "delta",
-      "key": "97f1acef-11ce-4104-b55d-ac63d1832154",
-      "patch": {
-        "delta": -1,
-        "quantity": 0
-      }
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:677",
-      "ts": "2026-12-14T16:01:07.073Z",
-      "kind": "product",
-      "op": "delete",
-      "key": "97f1acef-11ce-4104-b55d-ac63d1832154",
-      "patch": null
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:rjqc:678",
-      "ts": "2026-12-14T16:01:07.075Z",
-      "kind": "record",
-      "op": "upsert",
-      "key": "a106665c-45f8-442d-8e04-deb385eeaf19",
-      "patch": {
-        "id": "a106665c-45f8-442d-8e04-deb385eeaf19",
-        "type": "eat",
-        "productId": "97f1acef-11ce-4104-b55d-ac63d1832154",
-        "productName": "菜煎饼",
-        "barcode": "",
-        "quantity": -1,
-        "detail": "吃完一份 -1",
-        "unitPrice": 0,
-        "netContent": "",
-        "reason": "",
-        "createdAt": "2026-12-14T16:01:07.034Z"
-      }
-    },
-    {
-      "id": "dev-mu15jd1y7fj2if:2lth:668",
-      "ts": "2026-12-15T11:55:59.494Z",
-      "kind": "setting",
-      "op": "upsert",
-      "key": "ocrEngine",
-      "patch": "baidu"
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:nved:679",
-      "ts": "2026-12-15T12:34:54.362Z",
-      "kind": "setting",
-      "op": "upsert",
-      "key": "ocrEngine",
-      "patch": "paddle"
-    },
-    {
-      "id": "dev-mu1udqqh6nbern:nved:680",
-      "ts": "2026-12-15T12:35:17.320Z",
-      "kind": "product",
-      "op": "upsert",
-      "key": "d2c209ec-f892-4744-9ac8-13d1d3e18a34",
-      "patch": {
-        "id": "d2c209ec-f892-4744-9ac8-13d1d3e18a34",
-        "name": "什锦炒饭",
-        "barcode": "",
-        "location": "冷藏",
-        "category": "剩菜剩饭",
-        "stockInDate": "2026-12-15",
-        "productionDate": "2026-12-15",
-        "expiryDate": "2026-12-18",
-        "shelfLife": "3天",
-        "quantity": 1,
-        "brand": "",
-        "spec": "",
-        "netContent": "",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-15T12:35:17.279Z",
-        "updatedAt": "2026-12-15T12:35:17.279Z"
-      }
-    },
     {
       "id": "dev-mu1udqqh6nbern:nved:681",
       "ts": "2026-12-15T12:35:17.323Z",
@@ -463,6 +313,243 @@
     {
       "id": "dev-mu15jd1y7fj2if:zmrg:669",
       "ts": "2026-12-16T13:24:05.662Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "baidu"
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:6bxa:694",
+      "ts": "2026-12-17T10:17:53.292Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "paddle"
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:qqm3:695",
+      "ts": "2026-12-17T10:18:43.428Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "d3e763b3-fb7a-4d56-ac56-0b532044df98",
+      "patch": {
+        "id": "d3e763b3-fb7a-4d56-ac56-0b532044df98",
+        "name": "盒马瑞士卷",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "",
+        "stockInDate": "2026-12-17",
+        "productionDate": "2026-12-17",
+        "expiryDate": "2026-12-19",
+        "shelfLife": "2天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": 39.9,
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-17T10:18:43.381Z",
+        "updatedAt": "2026-12-17T10:18:43.383Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:qqm3:696",
+      "ts": "2026-12-17T10:18:43.432Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "54f78e78-28db-4147-89b4-87fb1e271449",
+      "patch": {
+        "id": "54f78e78-28db-4147-89b4-87fb1e271449",
+        "type": "in",
+        "productId": "d3e763b3-fb7a-4d56-ac56-0b532044df98",
+        "productName": "盒马瑞士卷",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 39.9,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T10:18:43.384Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:qqm3:697",
+      "ts": "2026-12-17T10:20:14.389Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "tesseract"
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:ircu:698",
+      "ts": "2026-12-17T10:21:40.150Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "2214d76f-7616-41ad-8128-41baa9088d94",
+      "patch": {
+        "id": "2214d76f-7616-41ad-8128-41baa9088d94",
+        "name": "盒马牛油果蛋黄酱",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "调味品",
+        "stockInDate": "2026-12-17",
+        "productionDate": "2026-11-28",
+        "expiryDate": "2027-08-27",
+        "shelfLife": "272天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "66克",
+        "manufacturer": "",
+        "price": 12.9,
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-17T10:21:40.110Z",
+        "updatedAt": "2026-12-17T10:21:40.111Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:ircu:699",
+      "ts": "2026-12-17T10:21:40.153Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "8a14e5a9-1730-4ad2-a102-ca1eb60aed97",
+      "patch": {
+        "id": "8a14e5a9-1730-4ad2-a102-ca1eb60aed97",
+        "type": "in",
+        "productId": "2214d76f-7616-41ad-8128-41baa9088d94",
+        "productName": "盒马牛油果蛋黄酱",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 12.9,
+        "netContent": "66克",
+        "reason": "",
+        "createdAt": "2026-12-17T10:21:40.112Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:rz7x:700",
+      "ts": "2026-12-17T12:04:50.944Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "d2c209ec-f892-4744-9ac8-13d1d3e18a34",
+      "patch": {
+        "reheatCount": 1
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:rz7x:701",
+      "ts": "2026-12-17T12:04:50.946Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "6d7b85e9-5a0c-4f4a-a8fc-ce1cbb18cac6",
+      "patch": {
+        "id": "6d7b85e9-5a0c-4f4a-a8fc-ce1cbb18cac6",
+        "type": "reheat",
+        "productId": "d2c209ec-f892-4744-9ac8-13d1d3e18a34",
+        "productName": "什锦炒饭",
+        "barcode": "",
+        "quantity": 0,
+        "detail": "加热一次（第 1 次）",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T12:04:50.916Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:fnuh:702",
+      "ts": "2026-12-17T12:05:13.996Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "0eeb77cc-37e9-42a8-933c-c1be981125c6",
+      "patch": {
+        "delta": -1,
+        "quantity": 0
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:fnuh:703",
+      "ts": "2026-12-17T12:05:14.036Z",
+      "kind": "product",
+      "op": "delete",
+      "key": "0eeb77cc-37e9-42a8-933c-c1be981125c6",
+      "patch": null
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:fnuh:704",
+      "ts": "2026-12-17T12:05:14.039Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "929bc08a-a0b6-4e88-838a-17c949d1dfdc",
+      "patch": {
+        "id": "929bc08a-a0b6-4e88-838a-17c949d1dfdc",
+        "type": "eat",
+        "productId": "0eeb77cc-37e9-42a8-933c-c1be981125c6",
+        "productName": "阿斌羊排饭",
+        "barcode": "",
+        "quantity": -1,
+        "detail": "吃完一份 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T12:05:13.996Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:xx1i:705",
+      "ts": "2026-12-17T13:26:19.685Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
+      "patch": {
+        "id": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
+        "name": "番茄金针菇豆腐煲",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "剩菜剩饭",
+        "stockInDate": "2026-12-17",
+        "productionDate": "2026-12-17",
+        "expiryDate": "2026-12-20",
+        "shelfLife": "3天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": "",
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-17T13:26:19.622Z",
+        "updatedAt": "2026-12-17T13:26:19.622Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:xx1i:706",
+      "ts": "2026-12-17T13:26:19.689Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "ed655d5d-a1a3-4daa-93cc-c2280dc5908c",
+      "patch": {
+        "id": "ed655d5d-a1a3-4daa-93cc-c2280dc5908c",
+        "type": "in",
+        "productId": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
+        "productName": "番茄金针菇豆腐煲",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T13:26:19.622Z"
+      }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:670",
+      "ts": "2026-12-17T22:37:12.994Z",
       "kind": "setting",
       "op": "upsert",
       "key": "ocrEngine",
@@ -4373,27 +4460,6 @@
         "updatedAt": "2026-12-13T10:40:55.844Z"
       },
       {
-        "id": "0eeb77cc-37e9-42a8-933c-c1be981125c6",
-        "name": "阿斌羊排饭",
-        "barcode": "",
-        "location": "冷藏",
-        "category": "剩菜剩饭",
-        "stockInDate": "2026-12-13",
-        "productionDate": "2026-12-13",
-        "expiryDate": "2026-12-14",
-        "shelfLife": "1天",
-        "quantity": 1,
-        "brand": "",
-        "spec": "",
-        "netContent": "",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-13T11:58:32.444Z",
-        "updatedAt": "2026-12-13T11:58:32.445Z"
-      },
-      {
         "id": "7138761f-ceb8-4e77-ab9b-41c7af971825",
         "name": "盒马和牛炒饭",
         "barcode": "",
@@ -4517,7 +4583,8 @@
         "imageUrl": "",
         "note": "",
         "createdAt": "2026-12-15T12:35:17.279Z",
-        "updatedAt": "2026-12-15T12:35:17.279Z"
+        "updatedAt": "2026-12-15T12:35:17.279Z",
+        "reheatCount": 1
       },
       {
         "id": "2cbba648-3796-4170-ba0e-7c7962354f47",
@@ -4644,6 +4711,69 @@
         "note": "",
         "createdAt": "2026-12-16T10:47:02.303Z",
         "updatedAt": "2026-12-16T10:47:02.303Z"
+      },
+      {
+        "id": "d3e763b3-fb7a-4d56-ac56-0b532044df98",
+        "name": "盒马瑞士卷",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "",
+        "stockInDate": "2026-12-17",
+        "productionDate": "2026-12-17",
+        "expiryDate": "2026-12-19",
+        "shelfLife": "2天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": 39.9,
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-17T10:18:43.381Z",
+        "updatedAt": "2026-12-17T10:18:43.383Z"
+      },
+      {
+        "id": "2214d76f-7616-41ad-8128-41baa9088d94",
+        "name": "盒马牛油果蛋黄酱",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "调味品",
+        "stockInDate": "2026-12-17",
+        "productionDate": "2026-11-28",
+        "expiryDate": "2027-08-27",
+        "shelfLife": "272天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "66克",
+        "manufacturer": "",
+        "price": 12.9,
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-17T10:21:40.110Z",
+        "updatedAt": "2026-12-17T10:21:40.111Z"
+      },
+      {
+        "id": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
+        "name": "番茄金针菇豆腐煲",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "剩菜剩饭",
+        "stockInDate": "2026-12-17",
+        "productionDate": "2026-12-17",
+        "expiryDate": "2026-12-20",
+        "shelfLife": "3天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": "",
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-17T13:26:19.622Z",
+        "updatedAt": "2026-12-17T13:26:19.622Z"
       }
     ],
     "records": [
@@ -14903,6 +15033,71 @@
         "netContent": "200g",
         "reason": "",
         "createdAt": "2026-12-16T10:47:02.303Z"
+      },
+      {
+        "id": "54f78e78-28db-4147-89b4-87fb1e271449",
+        "type": "in",
+        "productId": "d3e763b3-fb7a-4d56-ac56-0b532044df98",
+        "productName": "盒马瑞士卷",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 39.9,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T10:18:43.384Z"
+      },
+      {
+        "id": "8a14e5a9-1730-4ad2-a102-ca1eb60aed97",
+        "type": "in",
+        "productId": "2214d76f-7616-41ad-8128-41baa9088d94",
+        "productName": "盒马牛油果蛋黄酱",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 12.9,
+        "netContent": "66克",
+        "reason": "",
+        "createdAt": "2026-12-17T10:21:40.112Z"
+      },
+      {
+        "id": "6d7b85e9-5a0c-4f4a-a8fc-ce1cbb18cac6",
+        "type": "reheat",
+        "productId": "d2c209ec-f892-4744-9ac8-13d1d3e18a34",
+        "productName": "什锦炒饭",
+        "barcode": "",
+        "quantity": 0,
+        "detail": "加热一次（第 1 次）",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T12:04:50.916Z"
+      },
+      {
+        "id": "929bc08a-a0b6-4e88-838a-17c949d1dfdc",
+        "type": "eat",
+        "productId": "0eeb77cc-37e9-42a8-933c-c1be981125c6",
+        "productName": "阿斌羊排饭",
+        "barcode": "",
+        "quantity": -1,
+        "detail": "吃完一份 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T12:05:13.996Z"
+      },
+      {
+        "id": "ed655d5d-a1a3-4daa-93cc-c2280dc5908c",
+        "type": "in",
+        "productId": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
+        "productName": "番茄金针菇豆腐煲",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T13:26:19.622Z"
       }
     ],
     "settings": {
@@ -14979,7 +15174,7 @@
       "aiProxyUrl": "",
       "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu15jd1y7fj2if:zmrg:669",
+    "upToId": "dev-mu15jd1y7fj2if:dbp6:670",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
@@ -16190,7 +16385,15 @@
       "product:84306a33-2202-46b4-8f3c-8057b4487f65",
       "record:44b6386a-238b-4472-bf9d-5c2abea1c47a",
       "product:0f4861e3-7a3e-47ab-aa48-2ace77fc1d24",
-      "record:ef820c1c-e76c-481c-94a1-e33a39710839"
+      "record:ef820c1c-e76c-481c-94a1-e33a39710839",
+      "product:d3e763b3-fb7a-4d56-ac56-0b532044df98",
+      "record:54f78e78-28db-4147-89b4-87fb1e271449",
+      "product:2214d76f-7616-41ad-8128-41baa9088d94",
+      "record:8a14e5a9-1730-4ad2-a102-ca1eb60aed97",
+      "record:6d7b85e9-5a0c-4f4a-a8fc-ce1cbb18cac6",
+      "record:929bc08a-a0b6-4e88-838a-17c949d1dfdc",
+      "product:d9242476-b23c-4364-8f66-e7a8f84afe7a",
+      "record:ed655d5d-a1a3-4daa-93cc-c2280dc5908c"
     ]
   },
   "barcodeCache": {
