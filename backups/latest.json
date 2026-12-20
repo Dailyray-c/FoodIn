@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-19T12:58:56.592Z",
+  "syncedAt": "2026-12-20T00:34:16.158Z",
   "events": [
     {
       "id": "dev-mu1udqqh6nbern:xx1i:705",
@@ -96,6 +96,86 @@
       "op": "upsert",
       "key": "ocrEngine",
       "patch": "baidu"
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:671",
+      "ts": "2026-12-17T22:37:19.454Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+      "patch": {
+        "delta": -1,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:672",
+      "ts": "2026-12-17T22:37:19.500Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+      "patch": {
+        "updatedAt": "2026-12-17T22:37:19.454Z"
+      }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:673",
+      "ts": "2026-12-17T22:37:19.503Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "011fb9cc-310d-4b84-8933-2e361ad6d651",
+      "patch": {
+        "id": "011fb9cc-310d-4b84-8933-2e361ad6d651",
+        "type": "eat",
+        "productId": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+        "productName": "盒马巧克力布丁",
+        "barcode": "6980386440932",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T22:37:19.455Z"
+      }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:674",
+      "ts": "2026-12-17T22:37:20.347Z",
+      "kind": "product",
+      "op": "delta",
+      "key": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+      "patch": {
+        "delta": -1,
+        "quantity": 0
+      }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:675",
+      "ts": "2026-12-17T22:37:20.417Z",
+      "kind": "product",
+      "op": "delete",
+      "key": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+      "patch": null
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:dbp6:676",
+      "ts": "2026-12-17T22:37:20.421Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "16d8810f-cade-4451-853e-e6f8d77815e7",
+      "patch": {
+        "id": "16d8810f-cade-4451-853e-e6f8d77815e7",
+        "type": "eat",
+        "productId": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+        "productName": "盒马巧克力布丁",
+        "barcode": "6980386440932",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T22:37:20.348Z"
+      }
     },
     {
       "id": "dev-mu0mi3qk6dij1g:5823:1446",
@@ -317,6 +397,14 @@
         "reason": "",
         "createdAt": "2026-12-19T12:58:40.954Z"
       }
+    },
+    {
+      "id": "dev-mu15jd1y7fj2if:vvb5:677",
+      "ts": "2026-12-20T00:34:16.122Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "baidu"
     }
   ],
   "snapshot": {
@@ -4076,27 +4164,6 @@
         "updatedAt": "2026-12-07T12:17:14.986Z"
       },
       {
-        "id": "facb20c0-fcda-4811-ac27-42f6527553c1",
-        "name": "上海葱油拌面",
-        "barcode": "6932968514296",
-        "location": "冷藏",
-        "category": "",
-        "stockInDate": "2026-12-09",
-        "productionDate": "2026-11-17",
-        "expiryDate": "2026-12-31",
-        "shelfLife": "44天",
-        "quantity": 1,
-        "brand": "盒马工坊",
-        "spec": "160g",
-        "netContent": "160g",
-        "manufacturer": "数镁鲜(上海)商贸有限公司",
-        "price": 6.9,
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-09T10:29:08.596Z",
-        "updatedAt": "2026-12-09T10:29:08.596Z"
-      },
-      {
         "id": "b3006b04-57a6-4e66-8c17-6bbaa1188882",
         "name": "盒马叉烧包",
         "barcode": "6944466707759",
@@ -4158,27 +4225,6 @@
         "note": "",
         "createdAt": "2026-12-09T10:34:25.596Z",
         "updatedAt": "2026-12-09T10:34:25.596Z"
-      },
-      {
-        "id": "174943dc-2a82-469c-b211-306c3dc9d1d9",
-        "name": "盒马巧克力布丁",
-        "barcode": "6980386440932",
-        "location": "",
-        "category": "",
-        "stockInDate": "2026-12-09",
-        "productionDate": "2026-12-04",
-        "expiryDate": "2026-12-24",
-        "shelfLife": "20天",
-        "quantity": 2,
-        "brand": "",
-        "spec": "",
-        "netContent": "",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-09T10:38:17.648Z",
-        "updatedAt": "2026-12-09T10:38:17.648Z"
       },
       {
         "id": "92c7a157-59f2-479b-8379-99d5a1e0065f",
@@ -4434,27 +4480,6 @@
         "updatedAt": "2026-12-16T10:46:23.619Z"
       },
       {
-        "id": "0f4861e3-7a3e-47ab-aa48-2ace77fc1d24",
-        "name": "盒马工坊法式迷迭香黑椒鸡腿排200克",
-        "barcode": "6932968526626",
-        "location": "冷藏",
-        "category": "",
-        "stockInDate": "2026-12-16",
-        "productionDate": "2026-12-15",
-        "expiryDate": "2026-12-21",
-        "shelfLife": "6天",
-        "quantity": 1,
-        "brand": "盒马工坊",
-        "spec": "200g",
-        "netContent": "200g",
-        "manufacturer": "数镁鲜(上海)商贸有限公司",
-        "price": 9.9,
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-16T10:47:02.303Z",
-        "updatedAt": "2026-12-16T10:47:02.303Z"
-      },
-      {
         "id": "d3e763b3-fb7a-4d56-ac56-0b532044df98",
         "name": "盒马瑞士卷",
         "barcode": "",
@@ -4495,27 +4520,6 @@
         "note": "",
         "createdAt": "2026-12-17T10:21:40.110Z",
         "updatedAt": "2026-12-17T10:21:40.111Z"
-      },
-      {
-        "id": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
-        "name": "番茄金针菇豆腐煲",
-        "barcode": "",
-        "location": "冷藏",
-        "category": "剩菜剩饭",
-        "stockInDate": "2026-12-17",
-        "productionDate": "2026-12-17",
-        "expiryDate": "2026-12-20",
-        "shelfLife": "3天",
-        "quantity": 1,
-        "brand": "",
-        "spec": "",
-        "netContent": "",
-        "manufacturer": "",
-        "price": "",
-        "imageUrl": "",
-        "note": "",
-        "createdAt": "2026-12-17T13:26:19.622Z",
-        "updatedAt": "2026-12-17T13:26:19.622Z"
       },
       {
         "id": "0f5391b8-fe5b-4145-b396-7fc5f89e0822",
@@ -14897,6 +14901,32 @@
         "createdAt": "2026-12-17T13:26:52.454Z"
       },
       {
+        "id": "011fb9cc-310d-4b84-8933-2e361ad6d651",
+        "type": "eat",
+        "productId": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+        "productName": "盒马巧克力布丁",
+        "barcode": "6980386440932",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T22:37:19.455Z"
+      },
+      {
+        "id": "16d8810f-cade-4451-853e-e6f8d77815e7",
+        "type": "eat",
+        "productId": "174943dc-2a82-469c-b211-306c3dc9d1d9",
+        "productName": "盒马巧克力布丁",
+        "barcode": "6980386440932",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-17T22:37:20.348Z"
+      },
+      {
         "id": "91eff511-397d-443a-8e27-f30bd5576024",
         "type": "in",
         "productId": "0f5391b8-fe5b-4145-b396-7fc5f89e0822",
@@ -14921,6 +14951,45 @@
         "netContent": "200克",
         "reason": "",
         "createdAt": "2026-12-19T05:08:36.904Z"
+      },
+      {
+        "id": "e4687327-535c-4a6b-a43d-84a87ce50ff0",
+        "type": "eat",
+        "productId": "d9242476-b23c-4364-8f66-e7a8f84afe7a",
+        "productName": "番茄金针菇豆腐煲",
+        "barcode": "",
+        "quantity": -1,
+        "detail": "吃完一份 -1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-19T12:58:23.827Z"
+      },
+      {
+        "id": "2e4988ac-e139-4314-a4b8-359204433e79",
+        "type": "eat",
+        "productId": "0f4861e3-7a3e-47ab-aa48-2ace77fc1d24",
+        "productName": "盒马工坊法式迷迭香黑椒鸡腿排200克",
+        "barcode": "6932968526626",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "200g",
+        "reason": "",
+        "createdAt": "2026-12-19T12:58:26.350Z"
+      },
+      {
+        "id": "7b4ddd3f-a048-4af8-bf8f-a0e1cd0335e2",
+        "type": "eat",
+        "productId": "facb20c0-fcda-4811-ac27-42f6527553c1",
+        "productName": "上海葱油拌面",
+        "barcode": "6932968514296",
+        "quantity": -1,
+        "detail": "正常吃完 -1",
+        "unitPrice": 0,
+        "netContent": "160g",
+        "reason": "",
+        "createdAt": "2026-12-19T12:58:40.954Z"
       }
     ],
     "settings": {
@@ -14991,13 +15060,13 @@
       "nameCleanCustom": "",
       "nameCleanWhitelist": "",
       "fontScale": "normal",
-      "ocrEngine": "tesseract",
+      "ocrEngine": "baidu",
       "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY",
       "aiEnabled": true,
       "aiProxyUrl": "",
       "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu1udqqh6nbern:fnuh:704",
+    "upToId": "dev-mu15jd1y7fj2if:vvb5:677",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
@@ -16221,7 +16290,12 @@
       "record:91eff511-397d-443a-8e27-f30bd5576024",
       "product:8327c643-ef3c-467c-9eac-1c71b2639110",
       "record:e224d9d6-db04-4c50-84ed-9269de22a24b",
-      "record:f9d35836-97ef-4ef0-9c1d-807c4e863eb9"
+      "record:f9d35836-97ef-4ef0-9c1d-807c4e863eb9",
+      "record:011fb9cc-310d-4b84-8933-2e361ad6d651",
+      "record:16d8810f-cade-4451-853e-e6f8d77815e7",
+      "record:e4687327-535c-4a6b-a43d-84a87ce50ff0",
+      "record:2e4988ac-e139-4314-a4b8-359204433e79",
+      "record:7b4ddd3f-a048-4af8-bf8f-a0e1cd0335e2"
     ]
   },
   "barcodeCache": {
