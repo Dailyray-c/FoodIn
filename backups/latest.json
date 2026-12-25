@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-23T14:40:14.599Z",
+  "syncedAt": "2026-12-24T09:36:31.601Z",
   "events": [
     {
       "id": "dev-mu0mi3qk6dij1g:m21f:1482",
@@ -15357,13 +15357,13 @@
       "nameCleanCustom": "",
       "nameCleanWhitelist": "",
       "fontScale": "normal",
-      "ocrEngine": "tesseract",
+      "ocrEngine": "baidu",
       "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY",
       "aiEnabled": true,
       "aiProxyUrl": "",
       "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu0mi3qk6dij1g:m21f:1481",
+    "upToId": "dev-mu15jd1y7fj2if:301x:687",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
@@ -16630,6 +16630,16 @@
     ]
   },
   "barcodeCache": {
+    "6950967322506": {
+      "name": "海南风味椰子鸡",
+      "shelfLife": "",
+      "brand": "盒马",
+      "spec": "",
+      "netContent": "",
+      "manufacturer": "百珍堂生物科技(浙江)有限公司",
+      "imageUrl": "",
+      "updatedAt": "2026-12-24T09:36:15.099Z"
+    },
     "6932968526626": {
       "name": "盒马工坊法式迷迭香黑椒鸡腿排200克",
       "shelfLife": "6天",
