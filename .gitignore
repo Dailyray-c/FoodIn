@@ -54,3 +54,5 @@ _*/
 # 2026-10-08：AI 会话记忆目录（与 .workbuddy/ 同性质）。
 # 原先只忽略了 .workbuddy/，导致 .workbuddy-ai/memory/*.md 长期挂在 git status 里成为噪音。
 .workbuddy-ai/
+
+.mm_runs/

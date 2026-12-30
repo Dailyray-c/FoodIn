@@ -1308,6 +1308,32 @@
           <button @click="addBatchItem" type="button"
             class="w-full mt-3 py-2.5 rounded-xl bg-orange-500 text-white text-sm font-medium active:bg-orange-600 transition-colors">+ 添加商品</button>
         </div>
+        <!-- v2.40.0：AI 整理卡（附加要求 + 默认预处理：合并重复 / 补全拆分条目 / 建议分类） -->
+        <div v-if="batchItems.length > 0" class="bg-white rounded-xl fi-card-pad shadow-sm border border-gray-100">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center flex-shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.7 4.6L18.3 9l-4.6 1.7L12 15.3l-1.7-4.6L5.7 9l4.6-1.4z"/>
+                <path d="M18.6 15.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-gray-700">AI 整理</div>
+              <div class="fi-hint">合并重复、补全拆分条目、建议分类</div>
+            </div>
+          </div>
+          <textarea v-model="batchAiInput" rows="2" maxlength="200" class="input resize-none mt-2"
+            placeholder="附加要求（可选）：如「名称都加『山姆』字头」「统一放冰箱冷藏」"></textarea>
+          <button @click="runBatchAi" type="button" :aria-disabled="batchAiLoading"
+            class="w-full mt-2 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold active:bg-violet-700 transition-colors"
+            :class="batchAiLoading ? 'opacity-60' : ''">
+            {{ batchAiLoading ? '整理中…' : 'AI 生成' }}
+          </button>
+          <div v-if="batchAiUndo" class="mt-2">
+            <button @click="undoBatchAi" type="button" class="fi-btn-2nd w-full">还原到整理前</button>
+            <p class="fi-hint mt-1.5">将丢弃整理后的手动修改</p>
+          </div>
+        </div>
         <!-- 小票拍照 input（v2.21.1：capture="environment" 移动端直接打开后置摄像头） -->
         <input ref="batchCameraRef" type="file" accept="image/*" capture="environment" @change="batchOcrFromFile" class="hidden">
         <!-- 小票相册/上传 input -->
@@ -1477,6 +1503,43 @@
           class="w-full py-3 rounded-xl bg-orange-500 text-white text-sm font-semibold active:bg-orange-600 transition-colors">
           保存全部（{{ batchItems.length }}）
         </button>
+        <!-- v2.40.0：批量录入 AI 整理预览弹窗（旧 → 新差异 + 未采纳建议；确认后才写回） -->
+        <transition name="modal">
+          <div v-if="batchAiPreview" class="fi-modal" @click.self="cancelBatchAiPreview">
+            <div class="fi-modal-box max-h-[80vh] overflow-y-auto">
+              <h3 class="fi-title mb-1">AI 整理预览（{{ batchAiPreview.changes.length }} 处更改）</h3>
+              <p class="fi-hint mb-3">应用后仍可还原；日期与价格不会交给 AI 修改。</p>
+              <div v-if="batchAiPreview.changes.length" class="space-y-1.5 mb-3">
+                <div v-for="(c, i) in batchAiPreview.changes.slice(0, 12)" :key="i" class="rounded-lg bg-gray-50 px-3 py-2 text-xs leading-relaxed">
+                  <div class="font-medium text-gray-800 mb-0.5">{{ c.label }}<span v-if="c.note" class="fi-hint ml-1">· {{ c.note }}</span></div>
+                  <div v-for="(ln, j) in c.lines" :key="j" class="flex gap-1">
+                    <span class="text-gray-400 flex-shrink-0">{{ ln.label }}</span>
+                    <span v-if="ln.old" class="text-gray-400 line-through break-words">{{ ln.old }}</span>
+                    <span v-if="ln.old" class="text-gray-400 flex-shrink-0">→</span>
+                    <span class="text-gray-800 font-medium break-words">{{ ln.neu }}</span>
+                  </div>
+                </div>
+                <p v-if="batchAiPreview.changes.length > 12" class="fi-hint">…另有 {{ batchAiPreview.changes.length - 12 }} 处更改</p>
+              </div>
+              <div v-else class="text-xs text-gray-400 mb-3">没有可应用的更改（以下建议未通过校验）</div>
+              <div v-if="batchAiPreview.ignored && batchAiPreview.ignored.length" class="mb-3">
+                <div class="fi-hint mb-1">未采纳建议</div>
+                <div class="rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-600 leading-relaxed space-y-1">
+                  <div v-for="(g, i) in batchAiPreview.ignored" :key="'ig-' + i">{{ g }}</div>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button @click="cancelBatchAiPreview" type="button" class="fi-btn-2nd flex-1">取消</button>
+                <button @click="confirmBatchAiPreview" type="button"
+                  :disabled="!batchAiPreview.changes.length"
+                  class="flex-1 py-2.5 rounded-lg font-semibold text-sm text-white transition-colors shadow-sm"
+                  :class="!batchAiPreview.changes.length ? 'bg-violet-400 cursor-not-allowed' : 'bg-violet-600 active:bg-violet-700'">
+                  应用更改（{{ batchAiPreview.changes.length }}）
+                </button>
+              </div>
+            </div>
+          </div>
+        </transition>
       </div>
 
       <!-- ===== 小票拍摄弹层（v2.21.3：桌面浏览器 getUserMedia 摄像头预览拍照） ===== -->
@@ -4639,8 +4702,8 @@ const app = createApp({
     const products = ref([]);
     const records = ref([]);
     const barcodeCache = ref({});  // { barcode: { name, shelfLife, category, updatedAt } } — 离线条码库+保质期记忆
-    // v2.39.0：接入 DeepSeek AI（模糊找商品 / 菜谱 / 语音），首页顶栏 ✦ 入口；SW v127
-    const CURRENT_VERSION = '2.39.0';   // v2.38.1：代理地址支持带 query 的链接（如 WorkBuddy 发布链接 ?sharecode=xxx），改为 URL 对象拼接路径、保留 search；v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
+    // v2.40.0：批量录入 AI 整理（附加要求 + 默认预处理；预览确认后可还原）；SW v128
+    const CURRENT_VERSION = '2.40.0';   // v2.38.1：代理地址支持带 query 的链接（如 WorkBuddy 发布链接 ?sharecode=xxx），改为 URL 对象拼接路径、保留 search；v2.38.0：百度云引擎改走「购物小票识别」（shopping_receipt）——结构化店名/日期/金额 + 商品明细，称重商品按 1 件记并把重量写入净含量，店内码不写条码；代理新增 /baidu-receipt；v2.37.0：首页过期提醒改为即将过期优先 + 已过期按过期时长短→长 + 逐项折叠（可恢复、本机持久化、改期或转为过期自动失效）；v2.36.3：重复 id 自愈改确定性 id + 修同名流水误迁移 + 自愈改到同步引擎就绪后（结果可上云）+ 修备份导入同 id 撞车静默丢商品；v2.36.2：本地读取逐键隔离 + 损坏隔离（修数据丢失风险）+ 清理死代码与冗余别名 + 77 处手写字号收敛为 .fi-hint/.fi-fs-11；v2.36.1：位置/分类统一归一化并保证导入、云同步的 location/category 字段传播；删除分区/地点不再留下不可筛选的幽灵位置；多标签删除/重命名、空值统计、空 places 同步、带空格搜索 token 修复；地点/分区/分类名称分隔符校验；SW v120 → v121
     const settings = reactive({ version: CURRENT_VERSION, expiringDays: 7, cloudApiKey: '', cloudBinId: '', cloudSyncEnabled: false, cloudLastSync: '', localModified: '', barcodeApiKey: '', barcodeLookupEnabled: false, ocrEngine: 'paddle', ocrEnabled: true, baiduApiKey: '', baiduSecretKey: '', ocrProxyUrl: '', categories: ['粮油米面', '调味品', '零食饮料', '生鲜果蔬', '冷冻食品', '乳品蛋类', '其他'], autoSaveInterval: 0, ocrGroupMode: true, ocrImageEnhance: true, nameCleanEnabled: true, nameCleanCase: 'smart', nameCleanMarketing: true, nameCleanCustom: '', nameCleanWhitelist: '', places: [], builtinCategories: ['剩菜剩饭'], leftoverDefaultDays: 3, simpleMode: false, fontScale: 'normal', tourDone: false, aiEnabled: false, aiProxyUrl: '', aiDataScope: 'minimal' });   // v2.28.4：+tourDone 首次实景导览是否已完成（仅本机，同 simpleMode 不进云同步 schema——否则云端旧快照会把「已完成」覆盖回来）；v2.25.0：+simpleMode 简洁模式（大字号 + 精简功能，默认关）+fontScale 字号档位（normal 标准 / large 大 / xlarge 超大，独立于简洁模式，切换即时生效、跨设备同步，默认 large 即大字号）；v2.21.16：+ocrGroupMode 批量 OCR 智能分组开关（持久化，默认 true，首次加载迁移）+ocrImageEnhance 识别前图像增强开关（灰度+OTSU 二值化，Tesseract 路径生效，默认 true）；v2.22.0：+nameClean* 名称清洗规则库（默认开：去营销词 / 大小写 smart / 全半角）；v2.22.2：+ocrEnabled 文字识别总开关（默认 true；关闭后所有 OCR 入口按钮变灰并提示）
 
     // v2.26.0：location/category 统一「数组 ↔ 字符串」转换（商品模型落库为逗号字符串，表单态为数组）
@@ -4825,6 +4888,12 @@ const app = createApp({
     let aiRecordChunks = [];
     let aiRecordTimer = null;
     let aiRecordCancel = false;
+    // v2.40.0：批量录入 AI 整理状态（全部瞬时，不落盘、不上云）
+    const batchAiInput = ref('');         // 附加要求（≤200 字）
+    const batchAiLoading = ref(false);
+    const batchAiPreview = ref(null);     // { ops, changes:[{idx,label,lines}], ignored, note } | null
+    const batchAiUndo = ref(null);        // 应用前的 batchItems 深拷贝快照 | null
+    let batchAiSeq = 0;                   // 竞态守卫（照抄 aiRequestSeq 模式）
     const homeCategory = ref([]);      // 分类筛选（多选）；空数组=全部
     const homeLocation = ref([]);      // 储存位置筛选（多选）；空数组=全部
     const sortBy = ref('expiry');      // 排序方式: expiry|name|stockIn|qty
@@ -5259,6 +5328,7 @@ const app = createApp({
     const addBatchItem = () => {
       batchItems.value.push(blankBatchItem());
       batchActiveItem = batchItems.value[batchItems.value.length - 1];   // 新条目成为扫码/OCR 回填目标
+      batchAiUndo.value = null;   // v2.40.0：增删条目后还原快照失效
     };
     // v2.24.4：下滑手动录入时快捷加下一条；先 push 再 nextTick 滚到底部并聚焦名称框
     const addBatchItemAndScroll = async () => {
@@ -5278,6 +5348,7 @@ const app = createApp({
     const removeBatchItem = (idx) => {
       batchItems.value.splice(idx, 1);
       if (batchActiveItem && batchItems.value.indexOf(batchActiveItem) === -1) batchActiveItem = null;
+      batchAiUndo.value = null;   // v2.40.0：增删条目后还原快照失效
     };
     const batchAlbumRef = ref(null);   // 小票相册选图 input
     const batchCameraRef = ref(null);  // v2.21.1：小票拍照 input（capture="environment" 移动端直接打开后置摄像头）
@@ -5723,6 +5794,16 @@ const app = createApp({
 
     const changelog = [
       // 近期版本：保留完整条目
+      {
+        version: "2.40.0",
+        date: "2026-12-27",
+        items: [
+          "批量录入页新增「AI 整理」卡：可填附加要求（如「名称都加『山姆』字头」「统一放冰箱冷藏」），点「AI 生成」后先看预览、确认后才写回，并支持一键「还原到整理前」",
+          "附加要求留空时做默认预处理：合并重复条目、拼接被拆开的条目、为「待设置」条目建议分类；同条码条目由本地规则直接合并（数量、价格求和，到期日取最早）",
+          "模型只能从现有分类与储存地点里选值，不会新建分类/地点；日期、价格、条码、备注、图片、品牌、厂家永不发送给 AI；越界建议会列在预览的「未采纳建议」里",
+          "条目超过 40 条时提示分批处理；请求期间改动条目或离开批量页会自动丢弃结果，不会动你的数据；SW 缓存 v127 → v128"
+        ]
+      },
       {
         version: "2.39.0",
         date: "2026-12-07",
@@ -6188,6 +6269,496 @@ const app = createApp({
         try { return JSON.parse(text); } catch (e) { /* 重试一次 */ }
       }
       throw new Error('AI 返回内容无法解析');
+    }
+
+    // ===== v2.40.0：批量录入 AI 整理（附加要求 + 默认预处理）=====
+    // 只发必要字段（隐私口径同 buildAiCatalog：价格/条码/备注/图片/品牌/厂家永不发送）。
+    const BATCH_AI_MAX = 40;
+
+    function batchAiTrimStr(v, max) {
+      return String(v == null ? '' : v).trim().slice(0, max == null ? 9999 : max);
+    }
+
+    function buildBatchAiPrompt(items, extra) {
+      const cats = [];
+      [...(settings.categories || []), ...(settings.builtinCategories || [])].forEach(c => {
+        if (c && !cats.includes(c)) cats.push(c);
+      });
+      const places = (settings.places || []).map(p => ({ name: p.name, zones: Array.isArray(p.zones) ? p.zones.slice() : [] }));
+      const payload = {
+        items: items.map((it, i) => {
+          const row = { i, n: batchAiTrimStr(it.name, 60), q: Number(it.quantity) || 1 };
+          if (it.spec) row.s = batchAiTrimStr(it.spec, 30);
+          if (it.netContent) row.w = batchAiTrimStr(it.netContent, 30);
+          if (Array.isArray(it.category) && it.category.length) row.c = it.category.join(', ');
+          if (Array.isArray(it.location) && it.location.length) row.l = displayLocation(it.location[0]);
+          return row;
+        }),
+        extra: batchAiTrimStr(extra, 200),
+        categories: cats,
+        places
+      };
+      const system = '你是 FoodIn 家庭库存录入整理助手。今天是 ' + getTodayStr() + '。\n'
+        + '用户正在批量录入购物小票识别出的商品，条目可能有：重复、被拆成多行的不完整条目、缺分类。\n'
+        + '你的任务（默认，即使附加要求为空也要做）：\n'
+        + '1. 合并语义重复的条目（同物不同写法）；\n'
+        + '2. 把明显被拆开的相邻不完整条目拼成一条（merge 并给出完整 name）；\n'
+        + '3. 给分类为空的条目从 categories 列表中选最合适的分类；没有把握就不给。\n'
+        + '默认只做以上 1–3 项，不要擅自修改名称或位置；只有 extra 明确要求时才改这些字段。\n'
+        + '附加要求（extra）只允许是数据级整理指令（改名称、统一分类/位置/规格写法等），\n'
+        + '与整理无关或要求修改日期/价格/条码的指令一律忽略并在 note 说明。\n'
+        + '只输出 json，不要 markdown，格式：\n'
+        + '{"ops":[{"op":"merge","keep":0,"drop":[3],"name":"可选：合并后名称","why":"合并重复"},'
+        + '{"op":"patch","i":2,"set":{"name":"…","category":["分类名"],"place":"地点名","zone":"分区名","quantity":2,"spec":"…","netContent":"…"},"why":"补分类"}],"note":"一句话总结"}\n'
+        + '规则：\n'
+        + '- i/keep/drop 只能用 items 里出现过的下标；每个下标最多被一个 op 消费。\n'
+        + '- patch.set 只写需要改的字段；category 只能从 categories 里选；\n'
+        + '  place 只能从 places 里选，有 zones 的地点必须同时给合法 zone。\n'
+        + '- 禁止输出 productionDate/shelfLife/expiryDate/barcode/price/note 等字段。\n'
+        + '- 不确定的不要改；宁缺勿错。';
+      const user = '输入数据（json）：\n' + JSON.stringify(payload)
+        + '\n\n请按上述要求只输出 json。';
+      return [{ role: 'system', content: system }, { role: 'user', content: user }];
+    }
+
+    // 分类/位置白名单（模型只能从现有设置里选值，不新建分类/地点）
+    function batchAiValidCategory(raw) {
+      const cats = settings.categories || [];
+      const builtin = settings.builtinCategories || [];
+      const arr = Array.isArray(raw) ? raw : (typeof raw === 'string' ? [raw] : []);
+      const valid = [];
+      const unknown = [];
+      arr.forEach(c => {
+        const s = batchAiTrimStr(c, 30);
+        if (!s) return;
+        if (cats.includes(s) || builtin.includes(s)) {
+          if (!valid.includes(s)) valid.push(s);
+        } else if (!unknown.includes(s)) unknown.push(s);
+      });
+      return { ok: valid, unknown };
+    }
+
+    // 位置校验 + 写回。有分区的 place 必须给合法 zone，无分区 place 的 zone 必须为空。
+    // 写回时对副本调用 locPickPlace / locPickZone，保证 _locPlace 与分区行显隐一致。
+    function batchAiAdjustPlace(item, placeName, zoneName, collectUnknown) {
+      const pl = placeByName(placeName);
+      if (!pl) {
+        if (collectUnknown) collectUnknown.push('地点「' + placeName + '」不存在');
+        return false;
+      }
+      const zones = Array.isArray(pl.zones) ? pl.zones : [];
+      let z = batchAiTrimStr(zoneName, 30);
+      if (zones.length) {
+        if (!z || !zones.includes(z)) {
+          if (collectUnknown) collectUnknown.push('地点「' + placeName + '」缺少合法分区');
+          return false;
+        }
+      } else if (z) {
+        if (collectUnknown) collectUnknown.push('地点「' + placeName + '」没有分区');
+        return false;
+      }
+      locPickPlace(item, pl.name);
+      if (zones.length) locPickZone(item, z);
+      return true;
+    }
+
+    // 校验模型返回的 ops（纯函数）。
+    // 返回 { ok:[{op:'merge'|'patch',...}], ignored:[字符串], note }。
+    // ok 里每项都附带 source（local/model）与原始 op；merge 的 name 保留（可空）。
+    function validateBatchAiOps(ops, items) {
+      const list = Array.isArray(items) ? items : [];
+      const n = list.length;
+      const rawOps = Array.isArray(ops) ? ops.slice(0, 2 * n) : [];
+      const consumed = new Set();       // 已被某个 op 消费的下标（先到先得，本地条码 op 排在最前）
+      const ok = [];
+      const ignored = [];
+      const addIgnored = (s) => { const t = batchAiTrimStr(s, 60); if (t && !ignored.includes(t)) ignored.push(t); };
+      const isIdx = v => Number.isInteger(v) && v >= 0 && v < n;
+
+      for (const raw of rawOps) {
+        if (!raw || typeof raw !== 'object') continue;
+        const kind = String(raw.op || '').toLowerCase();
+        const source = raw.source === 'local' ? 'local' : 'model';
+        if (kind === 'merge') {
+          const keep = raw.keep;
+          const dropRaw = Array.isArray(raw.drop) ? raw.drop : [];
+          if (!isIdx(keep)) { addIgnored('合并：保留条目下标越界'); continue; }
+          if (!dropRaw.length || !dropRaw.every(isIdx)) { addIgnored('合并：被并入条目下标越界'); continue; }
+          const drop = [];
+          let bad = false;
+          for (const d of dropRaw) {
+            if (d === keep || drop.includes(d)) { bad = true; break; }
+            drop.push(d);
+          }
+          if (bad) { addIgnored('合并：下标冲突或包含自身'); continue; }
+          const all = [keep, ...drop];
+          if (all.some(i => consumed.has(i))) { addIgnored('合并：条目已被其他整理占用'); continue; }
+          all.forEach(i => consumed.add(i));
+          let name = '';
+          if (raw.name != null) {
+            const nm = batchAiTrimStr(raw.name, 200);
+            if (!nm) name = '';
+            else if (nm.length > 60) { addIgnored('合并名称过长已忽略'); name = ''; }
+            else name = nm;
+          }
+          ok.push({ op: 'merge', keep, drop, name, why: batchAiTrimStr(raw.why, 12), source });
+        } else if (kind === 'patch') {
+          const i = raw.i;
+          if (!isIdx(i)) { addIgnored('修改：条目下标越界'); continue; }
+          if (consumed.has(i)) { addIgnored('修改：条目已被其他整理占用'); continue; }
+          const set = raw.set && typeof raw.set === 'object' ? raw.set : null;
+          if (!set) { addIgnored('修改：缺少 set'); continue; }
+          const out = {};
+          const why = batchAiTrimStr(raw.why, 12);
+          let changed = false;
+
+          if (Object.prototype.hasOwnProperty.call(set, 'name') && set.name != null) {
+            const nm = batchAiTrimStr(set.name, 200);
+            if (!nm || nm.length > 60) addIgnored('名称：为空或超过 60 字');
+            else if (nm !== batchAiTrimStr(list[i].name, 60)) { out.name = nm; changed = true; }
+          }
+          if (Object.prototype.hasOwnProperty.call(set, 'quantity') && set.quantity != null) {
+            const q = set.quantity;
+            if (!Number.isInteger(q) || q < 1) addIgnored('数量：必须是 ≥1 的整数');
+            else if (q !== Number(list[i].quantity)) { out.quantity = q; changed = true; }
+          }
+          if (Object.prototype.hasOwnProperty.call(set, 'spec')) {
+            const sv = batchAiTrimStr(set.spec, 60);
+            if (sv && sv !== batchAiTrimStr(list[i].spec, 60)) { out.spec = sv; changed = true; }
+          }
+          if (Object.prototype.hasOwnProperty.call(set, 'netContent')) {
+            const nv = batchAiTrimStr(set.netContent, 60);
+            if (nv && nv !== batchAiTrimStr(list[i].netContent, 60)) { out.netContent = nv; changed = true; }
+          }
+          if (Object.prototype.hasOwnProperty.call(set, 'category') && set.category != null) {
+            const cv = batchAiValidCategory(set.category);
+            cv.unknown.forEach(u => addIgnored('未知分类「' + u + '」'));
+            if (cv.ok.length) {
+              const cur = Array.isArray(list[i].category) ? list[i].category.join(',') : '';
+              if (cv.ok.join(',') !== cur) { out.category = cv.ok; changed = true; }
+            } else {
+              addIgnored('分类未采纳：' + (Array.isArray(set.category) ? set.category.join('、') : String(set.category)));
+            }
+          }
+          const hasPlace = Object.prototype.hasOwnProperty.call(set, 'place') && set.place != null;
+          const hasZone = Object.prototype.hasOwnProperty.call(set, 'zone') && set.zone != null;
+          if (hasPlace) {
+            const plName = batchAiTrimStr(set.place, 40);
+            const znName = hasZone ? batchAiTrimStr(set.zone, 40) : '';
+            const unknown = [];
+            const pl = placeByName(plName);
+            let placeOk = false;
+            if (!pl) { addIgnored('未知地点「' + plName + '」'); }
+            else {
+              const zones = Array.isArray(pl.zones) ? pl.zones : [];
+              if (zones.length) {
+                if (!znName || !zones.includes(znName)) addIgnored('地点「' + plName + '」缺少合法分区');
+                else placeOk = true;
+              } else if (znName) {
+                addIgnored('地点「' + plName + '」没有分区');
+              } else {
+                placeOk = true;
+              }
+            }
+            if (placeOk) {
+              const curLoc = Array.isArray(list[i].location) ? list[i].location : [];
+              const curPlace = list[i]._locPlace || '';
+              const curZone = curLoc[0] || '';
+              const sameAsCur = curPlace === pl.name && (Array.isArray(pl.zones) && pl.zones.length ? curZone === znName : curLoc[0] === pl.name);
+              if (!sameAsCur) {
+                out.place = pl.name;
+                if (Array.isArray(pl.zones) && pl.zones.length) out.zone = znName;
+                changed = true;
+              }
+            }
+          } else if (hasZone) {
+            addIgnored('只给了分区没给地点');
+          }
+          // 禁止字段（日期/价格/条码/备注/图片/厂家等）一律丢弃，不提示（模型不该尝试修改）
+          if (changed) { consumed.add(i); ok.push({ op: 'patch', i, set: out, why, source }); }
+        }
+      }
+      return { ok, ignored };
+    }
+
+    // 对副本应用 ops（纯函数）：深拷贝 items，不修改入参。
+    // 先 merge 再 patch（validate 已保证下标互斥，顺序仅影响输出排列）。
+    // 返回新数组（已去掉被并入的条目）。
+    function applyBatchAiOps(items, ops) {
+      const src = Array.isArray(items) ? items : [];
+      const cloned = JSON.parse(JSON.stringify(src));
+      const okOps = Array.isArray(ops) ? ops : [];
+      const dropSet = new Set();
+      const mergeOps = okOps.filter(o => o && o.op === 'merge');
+      const patchOps = okOps.filter(o => o && o.op === 'patch');
+
+      // merge 字段合成：数量求和、价格求和（有空值则不合并）、到期取最早、其余取 keep 条
+      for (const op of mergeOps) {
+        const { keep, drop } = op;
+        const k = cloned[keep];
+        if (!k) continue;
+        const drops = (drop || []).map(i => cloned[i]).filter(Boolean);
+        const qty = (Number(k.quantity) || 0) + drops.reduce((s, d) => s + (Number(d.quantity) || 0), 0);
+        const prices = [k.price, ...drops.map(d => d.price)].map(v => v === '' || v == null ? null : Number(v));
+        if (prices.length && prices.every(v => v !== null && Number.isFinite(v))) {
+          const sum = prices.reduce((s, v) => s + v, 0);
+          k.price = Number.isInteger(sum) ? String(sum) : String(Math.round(sum * 100) / 100);
+        }
+        const expiries = [k, ...drops].map(d => d.expiryDate).filter(Boolean).sort();
+        if (expiries.length) k.expiryDate = expiries[0];
+        if (op.name) k.name = op.name;
+        for (const d of drops) {
+          if (!k.spec && d.spec) k.spec = d.spec;
+          if (!k.netContent && d.netContent) k.netContent = d.netContent;
+        }
+        k.quantity = qty;
+        (drop || []).forEach(i => dropSet.add(i));
+      }
+
+      // patch 写回：直接赋值（分类不走 toggleCategoryWithLeftover，避免剩菜自动保质期与循环 toast 副作用）
+      for (const op of patchOps) {
+        const it = cloned[op.i];
+        if (!it) continue;
+        const s = op.set || {};
+        if (typeof s.name === 'string' && s.name) it.name = s.name;
+        if (Number.isInteger(s.quantity) && s.quantity >= 1) it.quantity = s.quantity;
+        if (typeof s.spec === 'string' && s.spec) it.spec = s.spec;
+        if (typeof s.netContent === 'string' && s.netContent) it.netContent = s.netContent;
+        if (Array.isArray(s.category) && s.category.length) it.category = s.category.slice();
+        if (typeof s.place === 'string' && s.place) batchAiAdjustPlace(it, s.place, s.zone || '', null);
+      }
+
+      const result = [];
+      cloned.forEach((it, i) => { if (!dropSet.has(i)) result.push(it); });
+      return result;
+    }
+
+    // 直接从 items 生成预览的变更描述（不执行真实写回；应用时由 runBatchAi 走 applyBatchAiOps）
+    // 每条 change：{ idx（原下标，0-based）, label, lines:[{label, old, neu}], kind:'patch'|'merge', note }
+    function buildBatchAiChanges(items, ops, localOps) {
+      const orig = Array.isArray(items) ? items : [];
+      const changes = [];
+      const okOps = Array.isArray(ops) ? ops : [];
+      const mergeOps = okOps.filter(o => o.op === 'merge');
+      const patchOps = okOps.filter(o => o.op === 'patch');
+
+      // merge 变更：在预览里展示 并入关系 + 数量/价格/到期合成
+      for (const op of mergeOps) {
+        const keepIt = orig[op.keep];
+        if (!keepIt) continue;
+        const dropIts = op.drop.map(i => orig[i]).filter(Boolean);
+        const qty = (Number(keepIt.quantity) || 0) + dropIts.reduce((s, d) => s + (Number(d.quantity) || 0), 0);
+        const names = [keepIt.name, ...dropIts.map(d => d.name)].filter(Boolean);
+        const lines = [];
+        const qtyParts = [Number(keepIt.quantity) || 0, ...dropIts.map(d => Number(d.quantity) || 0)];
+        lines.push({ label: '合并', old: '', neu: '第 ' + op.drop.map(i => i + 1).join('、') + ' 条并入第 ' + (op.keep + 1) + ' 条，数量 ' + qtyParts.join('+') + '=' + qty });
+        if (op.name && op.name !== keepIt.name) lines.push({ label: '名称', old: keepIt.name || '（空）', neu: op.name });
+        const prices = [keepIt.price, ...dropIts.map(d => d.price)];
+        const nums = prices.map(v => v === '' || v == null ? null : Number(v));
+        if (prices.some(v => v !== '' && v != null)) {
+          if (nums.every(v => v !== null && Number.isFinite(v))) {
+            const sum = nums.reduce((s, v) => s + v, 0);
+            const neu = Number.isInteger(sum) ? String(sum) : String(Math.round(sum * 100) / 100);
+            if (neu !== String(keepIt.price == null ? '' : keepIt.price)) lines.push({ label: '价格', old: String(keepIt.price == null ? '' : keepIt.price), neu });
+          } else {
+            lines.push({ label: '价格', old: String(keepIt.price == null ? '' : keepIt.price), neu: '价格未合并' });
+          }
+        }
+        const exps = [keepIt, ...dropIts].map(d => d.expiryDate).filter(Boolean).sort();
+        if (exps.length && exps[0] !== (keepIt.expiryDate || '')) lines.push({ label: '到期', old: keepIt.expiryDate || '（空）', neu: exps[0] });
+        const mergedName = op.name || names[0];
+        changes.push({
+          idx: op.keep,
+          label: '第 ' + (op.keep + 1) + ' 条' + (mergedName ? '「' + mergedName + '」' : '') + '（合并）',
+          kind: 'merge', lines, note: op.why || ''
+        });
+      }
+
+      // patch 变更：逐字段「旧 → 新」
+      for (const op of patchOps) {
+        const it = orig[op.i];
+        if (!it) continue;
+        const lines = [];
+        const s = op.set || {};
+        if (typeof s.name === 'string' && s.name) lines.push({ label: '名称', old: it.name || '（空）', neu: s.name });
+        if (Array.isArray(s.category) && s.category.length) {
+          const oldC = Array.isArray(it.category) ? it.category.join('、') : '';
+          lines.push({ label: '分类', old: oldC || '（未设置）', neu: s.category.join('、') });
+        }
+        if (typeof s.place === 'string' && s.place) {
+          const oldL = Array.isArray(it.location) && it.location.length ? displayLocation(it.location[0]) : '';
+          const newL = s.zone ? (s.place + '·' + s.zone) : s.place;
+          lines.push({ label: '位置', old: oldL || '（未设置）', neu: newL });
+        }
+        if (Number.isInteger(s.quantity) && s.quantity >= 1) lines.push({ label: '数量', old: String(it.quantity), neu: String(s.quantity) });
+        if (typeof s.spec === 'string' && s.spec) lines.push({ label: '规格', old: it.spec || '（空）', neu: s.spec });
+        if (typeof s.netContent === 'string' && s.netContent) lines.push({ label: '净含量', old: it.netContent || '（空）', neu: s.netContent });
+        if (lines.length) {
+          changes.push({
+            idx: op.i,
+            label: '第 ' + (op.i + 1) + ' 条' + (it.name ? '「' + it.name + '」' : ''),
+            kind: 'patch', lines, note: op.why || ''
+          });
+        }
+      }
+
+      // 排序：按 idx 升序
+      changes.sort((a, b) => a.idx - b.idx);
+      // 忽略 localOps 占位（保留签名兼容，本地 op 已并入 ops）
+      return { changes, ignored: [] };
+    }
+
+    // 本地确定性规则：同条码（非空且相同）条目生成 merge op（source:'local'）
+    function buildLocalBatchAiOps(items) {
+      const list = Array.isArray(items) ? items : [];
+      const byBarcode = new Map();
+      list.forEach((it, i) => {
+        const bc = batchAiTrimStr(it.barcode, 60);
+        if (!bc) return;
+        if (!byBarcode.has(bc)) byBarcode.set(bc, []);
+        byBarcode.get(bc).push(i);
+      });
+      const ops = [];
+      const consumed = new Set();
+      for (const [, idxs] of byBarcode) {
+        const usable = idxs.filter(i => !consumed.has(i));
+        if (usable.length < 2) continue;
+        const keep = usable[0];
+        const drop = usable.slice(1);
+        [keep, ...drop].forEach(i => consumed.add(i));
+        ops.push({ op: 'merge', keep, drop, name: '', why: '同条码合并', source: 'local' });
+      }
+      return ops;
+    }
+
+    // 生成预览并交给弹窗（不写回 batchItems）
+    function batchAiBuildPreview(items, modelOps, modelNote) {
+      const localOps = buildLocalBatchAiOps(items);
+      // 本地 op 优先：先校验本地 op，再把模型 op 合并进来（validateBatchAiOps 内部先到先得）
+      const allRaw = [
+        ...localOps.map(o => ({ ...o, source: 'local' })),
+        ...(Array.isArray(modelOps) ? modelOps.map(o => ({ ...(o || {}), source: 'model' })) : [])
+      ];
+      const v = validateBatchAiOps(allRaw, items);
+      const built = buildBatchAiChanges(items, v.ok, localOps);
+      return {
+        ops: v.ok,
+        changes: built.changes,
+        ignored: v.ignored,
+        note: batchAiTrimStr(modelNote, 30),
+        localCount: localOps.length
+      };
+    }
+
+    async function runBatchAi() {
+      if (batchAiLoading.value) return;
+      if (!settings.aiEnabled) {
+        showTip({
+          title: 'AI 助手还没开启',
+          body: '开启后可以自动合并重复、补全拆分条目、建议分类，还能按你的附加要求统一整理。',
+          points: [{ main: '开启方式', desc: '设置 → 高级设置 → AI 助手' }],
+          action: { label: '去开启', run: openAdvancedSettings }
+        });
+        return;
+      }
+      if (!aiBaseUrl()) {
+        showTip({
+          title: '还差一步：代理地址',
+          body: 'AI 请求要经过你的代理服务，DeepSeek 密钥只保存在代理里。',
+          points: [{ main: '填写位置', desc: '设置 → 高级设置 → AI 代理地址' }],
+          action: { label: '去填写', run: openAdvancedSettings }
+        });
+        return;
+      }
+      if (!batchItems.value.length) { showToast('没有可整理的条目'); return; }
+      if (batchItems.value.length > BATCH_AI_MAX) {
+        showTip({
+          title: '一次最多整理 ' + BATCH_AI_MAX + ' 条',
+          body: '当前有 ' + batchItems.value.length + ' 条，建议先分批保存，再整理剩下的。',
+          primary: '知道了'
+        });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showTip({ title: 'AI 整理需要联网', body: '离线时请先手动整理；联网后再点「AI 生成」。' });
+        return;
+      }
+      const itemsSnapshot = JSON.parse(JSON.stringify(batchItems.value));
+      const fingerprint = JSON.stringify(batchItems.value);
+      const extra = batchAiTrimStr(batchAiInput.value, 200);
+      const seq = ++batchAiSeq;
+      batchAiLoading.value = true;
+      let modelOps = [];
+      let modelNote = '';
+      let failure = '';
+      try {
+        const messages = buildBatchAiPrompt(itemsSnapshot, extra);
+        const data = await aiJson(messages, { maxTokens: 2048, timeout: 45000 });
+        if (seq !== batchAiSeq || currentPage.value !== 'batch') return;   // 竞态/离开批量页：丢弃结果
+        if (JSON.stringify(batchItems.value) !== fingerprint) {
+          showTip({ title: '条目已变化，请重新生成', body: '请求期间批量条目有改动，本次结果已丢弃，数据未动。' });
+          return;
+        }
+        modelOps = Array.isArray(data && data.ops) ? data.ops : [];
+        modelNote = (data && data.note) || '';
+      } catch (e) {
+        if (seq !== batchAiSeq || currentPage.value !== 'batch') return;
+        failure = String((e && e.message) || '未知错误');
+      } finally {
+        if (seq === batchAiSeq) batchAiLoading.value = false;
+      }
+      if (failure) {
+        showTip({
+          title: 'AI 整理失败：' + failure,
+          body: '数据未改动。可以重试，或检查代理地址与网络。',
+          tone: 'danger',
+          primary: '知道了',
+          action: { label: '重试', run: runBatchAi }
+        });
+        return;
+      }
+      const preview = batchAiBuildPreview(itemsSnapshot, modelOps, modelNote);
+      // 无任何变更：本地条码候选与模型 op 全被丢弃/无操作时
+      if (!preview.changes.length) {
+        if (preview.ignored.length) {
+          // 模型给了建议但全部未通过校验：仍展示预览（按钮禁用），让用户看到未采纳建议
+          batchAiPreview.value = preview;
+          return;
+        }
+        showTip({
+          title: 'AI 认为当前条目已规整',
+          body: preview.note || '没有需要整理的地方。',
+          primary: '知道了'
+        });
+        return;
+      }
+      batchAiPreview.value = preview;
+    }
+
+    function confirmBatchAiPreview() {
+      const p = batchAiPreview.value;
+      if (!p || !p.ops || !p.ops.length) return;
+      const before = JSON.parse(JSON.stringify(batchItems.value));
+      const applied = applyBatchAiOps(before, p.ops);
+      // 再对结果条目做一次 locPlace 自愈（防御 merge/补字段后 _locPlace 丢失）
+      applied.forEach(it => {
+        if (!it._locPlace && Array.isArray(it.location) && it.location[0]) locInitFromValue(it);
+      });
+      batchAiUndo.value = before;
+      batchItems.value = applied;
+      batchAiPreview.value = null;
+      showToast('AI 整理已应用');
+    }
+
+    function cancelBatchAiPreview() {
+      batchAiPreview.value = null;
+    }
+
+    function undoBatchAi() {
+      if (!batchAiUndo.value) return;
+      batchItems.value = JSON.parse(JSON.stringify(batchAiUndo.value));
+      batchAiUndo.value = null;
+      toastDone('还原');
     }
 
     // 无 AI / AI 失败时的本地降级：字符二元组 + 子串，够用且零依赖
@@ -8908,6 +9479,7 @@ const app = createApp({
         toastDone('批量入库 ' + ok + ' 件商品');
         batchItems.value = [];
         batchActiveItem = null;
+        batchAiUndo.value = null;   // v2.40.0：保存成功后不可还原
         currentPage.value = 'scan';
       }
     }
@@ -12793,7 +13365,7 @@ const app = createApp({
     });
 
     // 调试/自动化测试钩子（不影响正常运行）
-    window.__foodin = { products, records, settings, syncState, saveData, cloudSync, applyStockDelta, executeRevoke, revokingRecord, clearAllData, applyImportPayload, loadTesseract, loadPaddleOcr, ensureScanLib, tesseractHost: () => tesseractHost, preloadPaddleModel, testPaddle, cancelPaddleOcr, paddleOcrReady: () => paddleOcrReady, paddleStatus, setPaddleModelUrls, resetPaddleState, runOcr, ocr, batchItems, addBatchItem, addBatchItemAndScroll, removeBatchItem, submitAllBatch, batchAlbumRef, batchCameraRef, batchOcrFromFile, clusterBoxesToLines, groupOcrLines, addGroupToBatch, splitGroupUi, toggleBatchGroupMode, ungroupedLineIndices, useBatchOcrSingleLine, useBatchOcrLine, useBatchOcrBarcode, cleanProductName, exportStockCsv, exportRecordsCsv, exportStatsCsv, WASTE_REASONS, wasteReviewMonth, handleConfigCodeText, openConfigQr, confirmDelete, executeWasteDeleteWithReason, decrementStock, currentPage, navigateTo, scanMode: () => scanMode.value, setScanMode: (v) => { scanMode.value = v; }, showScanModal: () => showScanModal.value, setShowScanModal: (v) => { showScanModal.value = v; }, showFilterModal: () => showFilterModal.value, setShowFilterModal: (v) => { showFilterModal.value = v; }, searchQuery, showAiPanel: () => showAiPanel.value, setShowAiPanel: (v) => { showAiPanel.value = v; }, aiInput, aiLoading, aiAnswer, aiConfidence, aiResults, aiError, aiMatchIds, aiStatusHint: () => aiStatusHint.value, aiMode, aiServings, aiMinutes, aiTaste, aiDishes, aiShoppingList, aiRecipeNote, aiRecipeCached, aiExpandedDish, aiPrefsOpen, aiRecording, aiRecordSec, aiAsrBusy, aiVoiceSupported: () => aiVoiceSupported.value, startAiRecording, stopAiRecording, blobToWav16k, uploadAiAsr, aiMinuteOptions, aiTasteOptions, openAiPanel, closeAiPanel, resetAiPanel, runAiSearch, applyAiMatchIds, openAiResult, clearAiMatchIds, setAiEnabled, saveAiSettings, setAiMode, toggleDishSteps, runAiRecipe, aiRecipeCacheKey, readAiRecipeCache, writeAiRecipeCache, buildAiCatalog, localFuzzyMatch, aiBaseUrl, scanForm, editForm, foldedExpiry, foldExpiringProduct, unfoldExpiringProduct, unfoldAllExpiring, showFoldedExpiry: () => showFoldedExpiry.value, showLocationPanel, locPanelExpanded, placeAlertCount, displayLocation, locPickPlace, locPickZone, locPickTag, locClear, focusPlaceByName, focusZoneByName, focusLooseTag, looseLocationTags, placesWithZones, placesWithZonesView, placesNoZonesView, placesOrderedView, isPlaceZoned, migrateLooseLocationsToPlaces, purgeGhostProducts, dedupeProductIds, deterministicProductId, fnv1a32, findProduct, removeProduct, undoCache, UNDO_CACHE_KEY, loadUndoCache, saveUndoSnapshot, getUndoSnapshot, getUndoChanged, undoChangedFromDetail, dropUndoSnapshot, pruneUndoCache, cloneProduct, undoFieldDiff, undoFillEmpty, splitShelfLifeValue, setShelfLifeFromText, composeShelfLifeText, initEditShelfLife, backfillShelfLifeByDays, pickShelfLifeUnit, calcShelfLifeParts, calcExpiryDateFromParts, revokePreview, placeProducts, placeStatus, openEditModal, addPlace, removePlace, togglePlaceZones, addZoneToPlace, removeZoneFromPlace, setPlaceLayout, isLeftoverCategory, getReheatCount, isLeftoverUrgent, toggleCategoryWithLeftover, saveLeftoverDays, leftoverStats, ensureBuiltinCategories, replayState, lookupBarcode, apiMessage: () => apiMessage.value, apiSuccess: () => apiSuccess.value, apiLoading: () => apiLoading.value, cachedMode: () => cachedMode.value, cloudAutoHint, cloudAutoText, cloudAutoSet, cloudSyncButtonVisible, CLOUD_SYNC_PAGES, toastDone, toastFail, toastGuide, toastErr, toastDup, toastOcrOff, OCR_OFF_HINT,       showTip, closeTip, tipModal, tipOcrOff, runTipAction,      startRename, confirmRename, cancelRename, renaming, removeCategory, newPlaceInput, verifyBaiduProxy, confirmRevoke, tourActive: () => tourActive.value, tourStep: () => tourStep.value, TOUR_STEPS, startTour, endTour, startTourFromModule, nextTourStep, prevTourStep, tourDemoOwned: () => tourDemoOwned.value, seedDemoData, clearDemoData, tourFree: () => tourFree.value, tourBarTop: () => tourBarTop.value, tourRect: () => tourRect.value, enterTourFree, tourPrimary };   // v2.29.1：+tourBarTop getter（悬浮条贴边方向，供 E2E 验证）；v2.29.0：+tourFree getter + enterTourFree/tourPrimary（两阶段导览状态与主按钮行为，供 E2E 验证）；v2.28.5：+tourDemoOwned getter + seedDemoData/clearDemoData（示例数据注入与收回，供 E2E 验证）；v2.28.4：+tourActive/tourStep getter + TOUR_STEPS/startTour/endTour/startTourFromModule/nextTourStep/prevTourStep（导览状态取值/从模块开采/步进，供 E2E 验证；与模板 return 注册的同一批）；v2.21.5+：POC 入口（preloadPaddleModel/testPaddle）用于先评估 Paddle 准确率再做镜像决策；v2.21.7：+paddleStatus/setPaddleModelUrls/resetPaddleState 排查「45% 卡住切 Tesseract」与开关手动引入本地模型；v2.21.16：+ocr/batchItems/groupOcrLines 等暴露给 E2E 测试钩子；v2.21.16b：+clusterBoxesToLines Paddle bbox Y 聚类重组行；v2.22.3：+scanMode getter/setter + showScanModal getter/setter 让外部测试可触发扫码弹层并切换扫码模式；v2.23.0：+searchQuery/scanForm/editForm/位置浮层与两级位置 helpers（displayLocation/locPick* / focus*Place）；v2.23.4：+showFilterModal/setShowFilterModal 让外部测试可触发筛选弹层；+placesWithZones 仅渲染有分区的 place；v2.23.4⑨：+placesWithZonesView/placesNoZonesView/isPlaceZoned/migrateLooseLocationsToPlaces 设置页分组渲染 + 跨组拖拽约束 + 一次性迁移 independent tags → places
+    window.__foodin = { products, records, settings, syncState, saveData, cloudSync, applyStockDelta, executeRevoke, revokingRecord, clearAllData, applyImportPayload, loadTesseract, loadPaddleOcr, ensureScanLib, tesseractHost: () => tesseractHost, preloadPaddleModel, testPaddle, cancelPaddleOcr, paddleOcrReady: () => paddleOcrReady, paddleStatus, setPaddleModelUrls, resetPaddleState, runOcr, ocr, batchItems, addBatchItem, addBatchItemAndScroll, removeBatchItem, submitAllBatch, batchAlbumRef, batchCameraRef, batchOcrFromFile, clusterBoxesToLines, groupOcrLines, addGroupToBatch, splitGroupUi, toggleBatchGroupMode, ungroupedLineIndices, useBatchOcrSingleLine, useBatchOcrLine, useBatchOcrBarcode, cleanProductName, exportStockCsv, exportRecordsCsv, exportStatsCsv, WASTE_REASONS, wasteReviewMonth, handleConfigCodeText, openConfigQr, confirmDelete, executeWasteDeleteWithReason, decrementStock, currentPage, navigateTo, scanMode: () => scanMode.value, setScanMode: (v) => { scanMode.value = v; }, showScanModal: () => showScanModal.value, setShowScanModal: (v) => { showScanModal.value = v; }, showFilterModal: () => showFilterModal.value, setShowFilterModal: (v) => { showFilterModal.value = v; }, searchQuery, showAiPanel: () => showAiPanel.value, setShowAiPanel: (v) => { showAiPanel.value = v; }, aiInput, aiLoading, aiAnswer, aiConfidence, aiResults, aiError, aiMatchIds, aiStatusHint: () => aiStatusHint.value, aiMode, aiServings, aiMinutes, aiTaste, aiDishes, aiShoppingList, aiRecipeNote, aiRecipeCached, aiExpandedDish, aiPrefsOpen, aiRecording, aiRecordSec, aiAsrBusy, aiVoiceSupported: () => aiVoiceSupported.value, startAiRecording, stopAiRecording, blobToWav16k, uploadAiAsr, aiMinuteOptions, aiTasteOptions, openAiPanel, closeAiPanel, resetAiPanel, runAiSearch, applyAiMatchIds, openAiResult, clearAiMatchIds, setAiEnabled, saveAiSettings, setAiMode, toggleDishSteps, runAiRecipe, aiRecipeCacheKey, readAiRecipeCache, writeAiRecipeCache, buildAiCatalog, localFuzzyMatch, aiBaseUrl, batchAiInput, batchAiLoading, batchAiPreview, batchAiUndo, buildBatchAiPrompt, runBatchAi, validateBatchAiOps, applyBatchAiOps, confirmBatchAiPreview, cancelBatchAiPreview, undoBatchAi, scanForm, editForm, foldedExpiry, foldExpiringProduct, unfoldExpiringProduct, unfoldAllExpiring, showFoldedExpiry: () => showFoldedExpiry.value, showLocationPanel, locPanelExpanded, placeAlertCount, displayLocation, locPickPlace, locPickZone, locPickTag, locClear, focusPlaceByName, focusZoneByName, focusLooseTag, looseLocationTags, placesWithZones, placesWithZonesView, placesNoZonesView, placesOrderedView, isPlaceZoned, migrateLooseLocationsToPlaces, purgeGhostProducts, dedupeProductIds, deterministicProductId, fnv1a32, findProduct, removeProduct, undoCache, UNDO_CACHE_KEY, loadUndoCache, saveUndoSnapshot, getUndoSnapshot, getUndoChanged, undoChangedFromDetail, dropUndoSnapshot, pruneUndoCache, cloneProduct, undoFieldDiff, undoFillEmpty, splitShelfLifeValue, setShelfLifeFromText, composeShelfLifeText, initEditShelfLife, backfillShelfLifeByDays, pickShelfLifeUnit, calcShelfLifeParts, calcExpiryDateFromParts, revokePreview, placeProducts, placeStatus, openEditModal, addPlace, removePlace, togglePlaceZones, addZoneToPlace, removeZoneFromPlace, setPlaceLayout, isLeftoverCategory, getReheatCount, isLeftoverUrgent, toggleCategoryWithLeftover, saveLeftoverDays, leftoverStats, ensureBuiltinCategories, replayState, lookupBarcode, apiMessage: () => apiMessage.value, apiSuccess: () => apiSuccess.value, apiLoading: () => apiLoading.value, cachedMode: () => cachedMode.value, cloudAutoHint, cloudAutoText, cloudAutoSet, cloudSyncButtonVisible, CLOUD_SYNC_PAGES, toastDone, toastFail, toastGuide, toastErr, toastDup, toastOcrOff, OCR_OFF_HINT,       showTip, closeTip, tipModal, tipOcrOff, runTipAction,      startRename, confirmRename, cancelRename, renaming, removeCategory, newPlaceInput, verifyBaiduProxy, confirmRevoke, tourActive: () => tourActive.value, tourStep: () => tourStep.value, TOUR_STEPS, startTour, endTour, startTourFromModule, nextTourStep, prevTourStep, tourDemoOwned: () => tourDemoOwned.value, seedDemoData, clearDemoData, tourFree: () => tourFree.value, tourBarTop: () => tourBarTop.value, tourRect: () => tourRect.value, enterTourFree, tourPrimary };   // v2.29.1：+tourBarTop getter（悬浮条贴边方向，供 E2E 验证）；v2.29.0：+tourFree getter + enterTourFree/tourPrimary（两阶段导览状态与主按钮行为，供 E2E 验证）；v2.28.5：+tourDemoOwned getter + seedDemoData/clearDemoData（示例数据注入与收回，供 E2E 验证）；v2.28.4：+tourActive/tourStep getter + TOUR_STEPS/startTour/endTour/startTourFromModule/nextTourStep/prevTourStep（导览状态取值/从模块开采/步进，供 E2E 验证；与模板 return 注册的同一批）；v2.21.5+：POC 入口（preloadPaddleModel/testPaddle）用于先评估 Paddle 准确率再做镜像决策；v2.21.7：+paddleStatus/setPaddleModelUrls/resetPaddleState 排查「45% 卡住切 Tesseract」与开关手动引入本地模型；v2.21.16：+ocr/batchItems/groupOcrLines 等暴露给 E2E 测试钩子；v2.21.16b：+clusterBoxesToLines Paddle bbox Y 聚类重组行；v2.22.3：+scanMode getter/setter + showScanModal getter/setter 让外部测试可触发扫码弹层并切换扫码模式；v2.23.0：+searchQuery/scanForm/editForm/位置浮层与两级位置 helpers（displayLocation/locPick* / focus*Place）；v2.23.4：+showFilterModal/setShowFilterModal 让外部测试可触发筛选弹层；+placesWithZones 仅渲染有分区的 place；v2.23.4⑨：+placesWithZonesView/placesNoZonesView/isPlaceZoned/migrateLooseLocationsToPlaces 设置页分组渲染 + 跨组拖拽约束 + 一次性迁移 independent tags → places
 
     return {
       // v2.26.1 修复（P0-01）：设置页 5 个开关的 @update:model-value 处理器直接调用 saveData() / showToast()，
@@ -12834,6 +13406,8 @@ const app = createApp({
       openEditModal, deleteFromEdit, onEditDateChange, onEditExpiryChange, onEditShelfLifeChange, setEditShelfLifeUnit, unionTags, saveEdit,
       onScanDateChange, onScanExpiryChange, onScanShelfLifeChange, setShelfLifeUnit, submitProduct,
       batchItems, addBatchItem, addBatchItemAndScroll, removeBatchItem, submitAllBatch, batchAlbumRef, batchCameraRef, batchOcrFromFile, useBatchOcrLine, useBatchOcrBarcode, useBatchOcrSingleLine, addGroupToBatch, splitGroupUi, toggleBatchGroupMode, ungroupedLineIndices,
+      // v2.40.0：批量录入 AI 整理
+      batchAiInput, batchAiLoading, batchAiPreview, batchAiUndo, runBatchAi, confirmBatchAiPreview, cancelBatchAiPreview, undoBatchAi,
       showReceiptCamera, receiptVideoRef, receiptCamError, openReceiptCamera, closeReceiptCamera, switchReceiptCamera, captureReceiptShot,
       startScanning, stopScanning, openScan, lookupBarcode,
       scanMode, torchOn, torchSupported, toggleTorch, ocr, albumFileRef, captureAndOcr, ocrFromFile, useOcrText, useOcrBarcode,

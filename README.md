@@ -3,7 +3,7 @@
 > 一个**单文件、可安装、可离线**的家庭食品库存管理应用：扫码录入、分区存放、保质期/临期提醒、吃/浪费/加热流水、统计看板，数据本地保存并通过 Upstash Redis 做事件溯源云同步。
 
 - 线上地址（GitHub Pages）：<https://dailyray-c.github.io/FoodIn/>
-- 当前版本：**v2.39.0**（见 `index.html` 内 `CURRENT_VERSION`）；Service Worker 缓存版本 **v127**
+- 当前版本：**v2.40.0**（见 `index.html` 内 `CURRENT_VERSION`）；Service Worker 缓存版本 **v128**
 
 ---
 
@@ -18,6 +18,7 @@
 | 统计看板 | 库存分布、临期、浪费、各位置用量等可视化统计 |
 | 云同步 | `localStorage` + `Upstash Redis` **事件溯源**同步，设置项由 `SETTINGS_SYNC_SCHEMA` 驱动 |
 | AI 助手 | DeepSeek：模糊找商品 / 按库存推荐菜谱 / 语音输入；需自建代理，密钥只在服务端 |
+| 批量录入 AI 整理 | 识别结果默认预处理（合并重复、拼接拆分条目、建议分类），支持附加数据级要求；预览对比 + 一键还原 |
 | PWA | 可「添加到主屏幕」安装，离线可用（Service Worker 同源静态缓存） |
 
 ---
