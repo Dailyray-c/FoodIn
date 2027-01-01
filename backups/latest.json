@@ -1,7 +1,55 @@
 {
   "schemaVersion": 2,
-  "syncedAt": "2026-12-30T13:17:55.162Z",
+  "syncedAt": "2026-12-31T11:30:09.684Z",
   "events": [
+    {
+      "id": "dev-mu1udqqh6nbern:zgwm:724",
+      "ts": "2026-12-21T12:37:16.743Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "0270f609-e9fc-4987-a04b-8ba071386dd6",
+      "patch": {
+        "id": "0270f609-e9fc-4987-a04b-8ba071386dd6",
+        "name": "白菜豆腐汤",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "剩菜剩饭",
+        "stockInDate": "2026-12-21",
+        "productionDate": "2026-12-21",
+        "expiryDate": "2026-12-24",
+        "shelfLife": "3天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": "",
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-21T12:37:16.701Z",
+        "updatedAt": "2026-12-21T12:37:16.701Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:zgwm:725",
+      "ts": "2026-12-21T12:37:16.747Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "c93b9615-0234-4b09-84b6-262d0142fd79",
+      "patch": {
+        "id": "c93b9615-0234-4b09-84b6-262d0142fd79",
+        "type": "in",
+        "productId": "0270f609-e9fc-4987-a04b-8ba071386dd6",
+        "productName": "白菜豆腐汤",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-21T12:37:16.702Z"
+      }
+    },
     {
       "id": "dev-mu0mi3qk6dij1g:8ee5:1517",
       "ts": "2026-12-30T08:37:39.046Z",
@@ -468,6 +516,62 @@
       "op": "delete",
       "key": "7c5d4cc7-f780-44cc-9e50-179c8bc94050",
       "patch": null
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:ody4:726",
+      "ts": "2026-12-31T11:30:09.649Z",
+      "kind": "product",
+      "op": "upsert",
+      "key": "3528e8cf-7ef6-4514-915a-1dd394a75424",
+      "patch": {
+        "id": "3528e8cf-7ef6-4514-915a-1dd394a75424",
+        "name": "黄瓜炒虾仁",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "剩菜剩饭",
+        "stockInDate": "2026-12-21",
+        "productionDate": "2026-12-21",
+        "expiryDate": "2026-12-24",
+        "shelfLife": "3天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": "",
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-21T12:37:04.496Z",
+        "updatedAt": "2026-12-21T12:37:04.496Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:ody4:727",
+      "ts": "2026-12-31T11:30:09.651Z",
+      "kind": "record",
+      "op": "upsert",
+      "key": "bce69ec5-a228-4c97-9d77-646abd74195d",
+      "patch": {
+        "id": "bce69ec5-a228-4c97-9d77-646abd74195d",
+        "type": "in",
+        "productId": "3528e8cf-7ef6-4514-915a-1dd394a75424",
+        "productName": "黄瓜炒虾仁",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-21T12:37:04.497Z"
+      }
+    },
+    {
+      "id": "dev-mu1udqqh6nbern:ody4:728",
+      "ts": "2026-12-31T11:30:09.652Z",
+      "kind": "setting",
+      "op": "upsert",
+      "key": "ocrEngine",
+      "patch": "tesseract"
     }
   ],
   "snapshot": {
@@ -4946,6 +5050,48 @@
         "note": "",
         "createdAt": "2026-12-30T08:56:05.267Z",
         "updatedAt": "2026-12-30T08:56:05.267Z"
+      },
+      {
+        "id": "0270f609-e9fc-4987-a04b-8ba071386dd6",
+        "name": "白菜豆腐汤",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "剩菜剩饭",
+        "stockInDate": "2026-12-21",
+        "productionDate": "2026-12-21",
+        "expiryDate": "2026-12-24",
+        "shelfLife": "3天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": "",
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-21T12:37:16.701Z",
+        "updatedAt": "2026-12-21T12:37:16.701Z"
+      },
+      {
+        "id": "3528e8cf-7ef6-4514-915a-1dd394a75424",
+        "name": "黄瓜炒虾仁",
+        "barcode": "",
+        "location": "冷藏",
+        "category": "剩菜剩饭",
+        "stockInDate": "2026-12-21",
+        "productionDate": "2026-12-21",
+        "expiryDate": "2026-12-24",
+        "shelfLife": "3天",
+        "quantity": 1,
+        "brand": "",
+        "spec": "",
+        "netContent": "",
+        "manufacturer": "",
+        "price": "",
+        "imageUrl": "",
+        "note": "",
+        "createdAt": "2026-12-21T12:37:04.496Z",
+        "updatedAt": "2026-12-21T12:37:04.496Z"
       }
     ],
     "records": [
@@ -15467,6 +15613,32 @@
         "createdAt": "2026-12-21T12:36:48.201Z"
       },
       {
+        "id": "bce69ec5-a228-4c97-9d77-646abd74195d",
+        "type": "in",
+        "productId": "3528e8cf-7ef6-4514-915a-1dd394a75424",
+        "productName": "黄瓜炒虾仁",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-21T12:37:04.497Z"
+      },
+      {
+        "id": "c93b9615-0234-4b09-84b6-262d0142fd79",
+        "type": "in",
+        "productId": "0270f609-e9fc-4987-a04b-8ba071386dd6",
+        "productName": "白菜豆腐汤",
+        "barcode": "",
+        "quantity": 1,
+        "detail": "新增入库 +1",
+        "unitPrice": 0,
+        "netContent": "",
+        "reason": "",
+        "createdAt": "2026-12-21T12:37:16.702Z"
+      },
+      {
         "id": "6489cc56-ed2e-4560-8e9a-a8f5ccc5c02a",
         "type": "waste",
         "productId": "eb7f1965-cc3a-49d5-a204-4ec9206f2c22",
@@ -16257,13 +16429,13 @@
       "nameCleanCustom": "",
       "nameCleanWhitelist": "",
       "fontScale": "normal",
-      "ocrEngine": "baidu",
+      "ocrEngine": "tesseract",
       "ocrProxyUrl": "https://foodin-baidu-receipt.app.workbuddy.host/?sharecode=5A6UKOCCPY",
       "aiEnabled": true,
       "aiProxyUrl": "",
       "aiDataScope": "minimal"
     },
-    "upToId": "dev-mu15jd1y7fj2if:5uty:750",
+    "upToId": "dev-mu1udqqh6nbern:ody4:728",
     "knownIds": [
       "product:f80968ca-87ed-42f4-8046-5246bb145e15",
       "product:6023e525-0436-4fb9-8fdb-5e29db3790ae",
@@ -17591,7 +17763,11 @@
       "record:a9c05bbb-865e-42e1-86ba-ada094ad0ef2",
       "product:3421db21-c697-4e1a-9e59-d51799d20737",
       "record:400677ca-3f7e-427e-b66f-ad82cf3104c6",
-      "record:0ba2f559-46a7-4464-a9dc-f12a36e7e8f7"
+      "record:0ba2f559-46a7-4464-a9dc-f12a36e7e8f7",
+      "product:0270f609-e9fc-4987-a04b-8ba071386dd6",
+      "record:c93b9615-0234-4b09-84b6-262d0142fd79",
+      "product:3528e8cf-7ef6-4514-915a-1dd394a75424",
+      "record:bce69ec5-a228-4c97-9d77-646abd74195d"
     ]
   },
   "barcodeCache": {
